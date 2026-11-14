@@ -239,6 +239,13 @@ function CareersPage() {
   const ar = lang === 'ar';
   const dir = ar ? 'rtl' : 'ltr';
   const t = (en, a) => ar ? a : en;
+  // Legal pages on the HiFive ID portal (Sinu, 14 Nov 2026). Applicants get their own
+  // privacy notice, not the staff one; the notice is in English.
+  const LEGAL = 'https://hifive-id-portal.pages.dev/legal/';
+  const noticeLink = <a href={LEGAL + 'applicants'} target="_blank" rel="noopener" style={{color:'inherit',textDecoration:'underline',textUnderlineOffset:'2px'}}>{t('Privacy Notice for Job Applicants','إشعار الخصوصية للمتقدمين للوظائف (بالإنجليزية)')}</a>;
+  const consentLine = ar
+    ? <>بتقديم سيرتك الذاتية فإنك توافق على معالجة هايفايف هولدينجز لبياناتك الشخصية لأغراض التوظيف، كما يوضح {noticeLink}، وفقاً للمرسوم بقانون اتحادي رقم 45 لسنة 2021 بشأن حماية البيانات الشخصية.</>
+    : <>By submitting your CV you agree that HiFive Holdings processes your personal data for recruitment, as set out in our {noticeLink}, in line with UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection.</>;
 
   // Reflect language + direction on the document root so screen readers announce
   // the correct language and the whole page mirrors to RTL in Arabic.
@@ -1151,7 +1158,7 @@ function CareersPage() {
           <p style={{marginTop:'10px',fontSize:'12px',lineHeight:'1.6',color:'#8a6d1f',textAlign:'center',maxWidth:'560px',marginLeft:'auto',marginRight:'auto'}}>{L.scanNote}</p>
 
           <p style={{marginTop:'14px',fontSize:'12px',lineHeight:'1.6',color:'#6b6670',textAlign:'center',maxWidth:'560px',marginLeft:'auto',marginRight:'auto'}}>
-            {t('By submitting your CV you consent to HiFive Holdings processing your personal data for recruitment purposes, in accordance with UAE Federal Decree-Law No. 45 of 2021 on Personal Data Protection.','بتقديم سيرتك الذاتية فإنك توافق على معالجة هايفايف هولدينجز لبياناتك الشخصية لأغراض التوظيف، وفقاً للمرسوم بقانون اتحادي رقم 45 لسنة 2021 بشأن حماية البيانات الشخصية.')}
+            {consentLine}
           </p>
 
           {bulkFiles.length > 0 && (
@@ -1283,6 +1290,12 @@ function CareersPage() {
               )}
             </p>
           </div>
+          <nav aria-label={t('Legal','قانوني')} style={{marginTop:'16px',fontSize:'12px',color:'rgba(255,255,255,.6)',lineHeight:'1.8'}}>
+            © {new Date().getFullYear()} {t('HiFive Holdings','هايفايف هولدينجز')}
+            &nbsp;·&nbsp; <a href={LEGAL + 'applicants'} target="_blank" rel="noopener" style={{color:'rgba(255,255,255,.78)'}}>{t('Privacy Notice for Job Applicants','إشعار الخصوصية للمتقدمين للوظائف')}</a>
+            &nbsp;·&nbsp; <a href={LEGAL + 'disclaimer'} target="_blank" rel="noopener" style={{color:'rgba(255,255,255,.78)'}}>{t('Disclaimer','إخلاء المسؤولية')}</a>
+            &nbsp;·&nbsp; <a href={LEGAL + 'copyright'} target="_blank" rel="noopener" style={{color:'rgba(255,255,255,.78)'}}>{t('Copyright','حقوق النشر')}</a>
+          </nav>
         </footer>
       </div>
 
@@ -1380,7 +1393,8 @@ function CareersPage() {
                     {cvScan && <div style={{fontSize:'12px',lineHeight:'1.5',color:'#8a6d1f',background:'#fff8e6',border:'1px solid #f3d98b',borderRadius:'9px',padding:'7px 10px'}}>{L.scanWarn}</div>}
                   </div>
                 </div>
-                <div style={{display:'flex',gap:'10px',marginTop:'22px'}}>
+                <p style={{marginTop:'18px',marginBottom:0,fontSize:'12px',lineHeight:'1.6',color:'#6b6670'}}>{consentLine}</p>
+                <div style={{display:'flex',gap:'10px',marginTop:'14px'}}>
                   <button onClick={submitApplication} disabled={submitting} style={{flex:'1',padding:'14px',borderRadius:'13px',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'14px',fontWeight:'700',color:'#fff',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 10px 22px rgba(110,11,42,.28)'}}>{submitting ? t('Submitting…','جاري الإرسال…') : t('Submit Application','تقديم الطلب')}</button>
                   <button onClick={closeModal} style={{padding:'14px 22px',borderRadius:'13px',cursor:'pointer',fontFamily:'inherit',fontSize:'14px',fontWeight:'600',color:'#6b6670',background:'#f3eee8',border:'1px solid rgba(28,27,34,.08)'}}>{L.cancelBtn}</button>
                 </div>
