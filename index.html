@@ -126,6 +126,24 @@ html[lang="ar"] p,html[lang="ar"] .hf-meta{unicode-bidi:plaintext}
 .hf-btt-btn:hover .hf-btt-text{opacity:1;}
 .hf-btt-btn:hover svg{animation:hf-btt-up 0.6s cubic-bezier(.25,.46,.45,.94) both;}
 @keyframes hf-btt-up{0%{transform:translateY(6px);opacity:0;}100%{transform:translateY(0);opacity:1;}}
+  /* The suite's legal footer (D-057), as @hifive/ui's .hf-legal, on the dark footer. */
+  .cr-legal { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 24px auto 0; padding: 14px 16px 20px; max-width: 720px; border-top: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.62); text-align: center; line-height: 1.5; }
+  .cr-legal__links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .cr-legal__item { display: inline-flex; align-items: center; white-space: nowrap; }
+  .cr-legal a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; border-radius: 6px; color: rgba(255,255,255,.72); text-decoration: none; }
+  .cr-legal a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .cr-legal a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; text-decoration: underline; text-underline-offset: 3px; }
+  .cr-legal__dot { opacity: .7; }
+  .cr-legal__copy { order: 2; margin: 0; font-size: 12px; }
+  .cr-legal__dot--wide { display: none; }
+  @media (min-width: 901px) {
+    .cr-legal { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0; }
+    .cr-legal__copy { order: 0; display: inline-flex; align-items: center; font-size: 12px; }
+    .cr-legal__links { font-size: 12px; }
+    .cr-legal__dot--wide { display: inline; margin-left: 6px; }
+  }
+  @media (pointer: coarse) { .cr-legal a { min-height: 44px; } }
+  .cr-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 </head>
 <body>
@@ -1279,7 +1297,7 @@ function CareersPage() {
           <img src="https://hifive-id.sinusuresh.workers.dev/logos/HiFive%20Holdings/lockup" onError={(e)=>{ if(e.target.src.indexOf('/logo.png')<0) e.target.src='/logo.png'; }} alt="HiFive Holdings" style={{height:'46px',width:'auto',margin:'0 auto 14px',display:'block',filter:'brightness(0) invert(1)',opacity:'0.92'}} />
           <div style={{fontFamily:"'Playfair Display',serif",fontSize:'18px',color:'#fff',fontWeight:'600',letterSpacing:'.02em',marginBottom:'10px'}}>HiFive Holdings</div>
           <p style={{fontSize:'13px',color:'rgba(255,255,255,.5)',lineHeight:'1.7'}}>
-            © 2026 HiFive Holdings LLC · Abu Dhabi, UAE<br/>
+            Abu Dhabi, UAE<br/>
             <a href="mailto:hr@hifiveholdings.ae" style={{color:'rgba(255,255,255,.78)',textDecoration:'none'}}>hr@hifiveholdings.ae</a> &nbsp;·&nbsp; {L.footerNote}
           </p>
           <div style={{borderTop:'1px solid rgba(255,255,255,.08)',marginTop:'24px',paddingTop:'20px',maxWidth:'720px',margin:'24px auto 0'}}>
@@ -1290,11 +1308,21 @@ function CareersPage() {
               )}
             </p>
           </div>
-          <nav aria-label={t('Legal','قانوني')} style={{marginTop:'16px',fontSize:'12px',color:'rgba(255,255,255,.6)',lineHeight:'1.8'}}>
-            © {new Date().getFullYear()} {t('HiFive Holdings LLC','هايفايف هولدينجز ذ.م.م.')}
-            &nbsp;·&nbsp; <a href={LEGAL + 'applicants'} target="_blank" rel="noopener" style={{color:'rgba(255,255,255,.78)'}}>{t('Privacy Notice for Job Applicants','إشعار الخصوصية للمتقدمين للوظائف')}</a>
-            &nbsp;·&nbsp; <a href={LEGAL + 'disclaimer'} target="_blank" rel="noopener" style={{color:'rgba(255,255,255,.78)'}}>{t('Disclaimer','إخلاء المسؤولية')}</a>
-            &nbsp;·&nbsp; <a href={LEGAL + 'copyright'} target="_blank" rel="noopener" style={{color:'rgba(255,255,255,.78)'}}>{t('Copyright','حقوق النشر')}</a>
+          {/* The suite's legal footer (Design Guide D-057, 15 Nov 2026), drawn here as @hifive/ui's
+              LegalLinks is (this page does not load the library): a hairline above; on a phone the
+              links on one line over the copyright, on a computer one line, copyright first; each
+              link's dot after it, none after the last. Applicants get their own privacy notice,
+              not the staff one (14 Nov 2026). */}
+          <nav className="cr-legal" aria-label={t('Legal','قانوني')}>
+            <p className="cr-legal__copy">© {new Date().getFullYear()} {t('HiFive Holdings LLC','هايفايف هولدينجز ذ.م.م.')}<span className="cr-legal__dot cr-legal__dot--wide" aria-hidden="true">·</span></p>
+            <ul className="cr-legal__links">
+              {[['applicants', t('Privacy notice','إشعار الخصوصية')], ['disclaimer', t('Disclaimer','إخلاء المسؤولية')], ['copyright', t('Copyright','حقوق النشر')]].map(([k, l], i, all) => (
+                <li key={k} className="cr-legal__item">
+                  <a href={LEGAL + k} target="_blank" rel="noopener noreferrer">{l}<span className="cr-sr"> {t('(opens in a new tab)','(يفتح في علامة تبويب جديدة)')}</span></a>
+                  {i < all.length - 1 && <span className="cr-legal__dot" aria-hidden="true">·</span>}
+                </li>
+              ))}
+            </ul>
           </nav>
         </footer>
       </div>
