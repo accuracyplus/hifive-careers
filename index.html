@@ -247,7 +247,7 @@ function tidyJd(html) {
   const said = (el) => el.textContent.replace(/\s+/g, ' ').trim();
   const allBold = (el) => [...el.childNodes].every(n => !n.textContent.trim() || (n.nodeType === 1 && (/^(B|STRONG)$/.test(n.tagName) || (n.children.length > 0 && allBold(n)))));
   // Headings typed as plain lines: "Requirements", "Key Responsibilities".
-  const named = /^(?:(?:key|main|job|role|core|general|preferred|minimum)\s+)?(?:responsibilit|dut(?:y|ies)|requirement|qualification|education|experience$|skills|competenc|benefits|description$|summary$|purpose|overview$|about (?:us|the|you)|what (?:we|you)|why (?:join|work))/i;
+  const named = /^(?:(?:key|main|job|role|core|general|preferred|minimum)\s+)?(?:responsibilit|dut(?:y|ies)\b|requirement|qualification|education|experience$|skills|competenc|benefits|description$|summary$|purpose|overview$|about (?:us|the|you)|what (?:we|you)|why (?:join|work))/i;
   for (const l of lines) {
     if (l.keep || l.head) continue;
     const text = said(l.el);
