@@ -6,7 +6,7 @@
 // "Update Available" prompt. The browser only checks for a new service worker
 // when this file's bytes differ from what's currently installed — bumping the
 // version string is the simplest reliable way to guarantee that.
-const SW_VERSION  = "2026-12-05.4";
+const SW_VERSION  = "2026-12-05.5";
 const CACHE_NAME  = `hifive-hr-shell-${SW_VERSION}`;
 const SHELL_FILES = ["/", "/index.html", "/job-link.js", "/logo.png", "/favicon.svg", "/manifest.webmanifest"];
 

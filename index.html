@@ -131,6 +131,7 @@
     .hf-pos-card--full{opacity:.72;cursor:default}
     .hf-pos-card:focus-visible{outline:3px solid #b4123a;outline-offset:3px}
     .hf-pos-card__place{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#b4123a;line-height:1.6}
+    .hf-pos-card__place--loc{display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:#7a4a55}
     .hf-pos-card__title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;color:#23202b;line-height:1.25;margin:8px 0 8px}
     .hf-pos-card-open:hover .hf-pos-card__title{color:#b4123a}
     .hf-pos-card__meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12.5px;color:#6b6670;line-height:1.5}
@@ -379,6 +380,7 @@ function CareersPage() {
   const [loading, setLoading] = useState(true);
   const [live, setLive] = useState(false);          // the list came from the portal
   const [loadFailed, setLoadFailed] = useState(false); // the portal could not be reached
+  const [badLogos, setBadLogos] = useState({});     // logo addresses that failed to load
   const [copied, setCopied] = useState('');         // the job whose link was just copied
   const [search, setSearch] = useState('');
   const [entity, setEntity] = useState('');
@@ -1444,12 +1446,16 @@ function CareersPage() {
                   onClick={e => { if (vm.href) { rememberListPlace(); } else { e.preventDefault(); if (vm.isOpen) vm.onApply(); } }}
                   className={'hf-pos-card' + (vm.isOpen ? ' hf-pos-card-open' : ' hf-pos-card--full')}
                   aria-label={`${vm.title}, ${vm.entityLine}. ${vm.fillLabel}. ${vm.isOpen ? t('Open to apply','افتح للتقديم') : ''}`}>
-                  {vm.logo && (
-                    <img className="hf-pos-logo" src={vm.logo.url} alt="" width="120" height="40" loading="lazy" decoding="async"
-                      onError={(e)=>{ e.currentTarget.style.display='none'; }}
+                  {vm.logo && !badLogos[vm.logo.url] && (
+                    <img className="hf-pos-logo" src={vm.logo.url} alt={vm.logo.alt || p.entity || ''} width="120" height="40" loading="lazy" decoding="async"
+                      onError={() => setBadLogos(b => ({ ...b, [vm.logo.url]: true }))}
                       style={{display:'block',width:'120px',height:'40px',objectFit:'contain',objectPosition:'left center',marginBottom:'8px'}}/>
                   )}
-                  <span className="hf-pos-card__place">{vm.entityLine}</span>
+                  {/* The logo already names the business: under it, the place alone (Sinu, 5 Dec 2026).
+                      No logo, or it did not load: the business and the place, as before. */}
+                  {vm.logo && !badLogos[vm.logo.url]
+                    ? (p.branch ? <span className="hf-pos-card__place hf-pos-card__place--loc"><Ic n="MapPin" size={12} />{p.branch}</span> : null)
+                    : <span className="hf-pos-card__place">{vm.entityLine}</span>}
                   <h3 className="hf-pos-card__title">{vm.title}</h3>
                   <div className="hf-pos-card__meta">
                     {/* No experience years on the card: they read as confusing (Sinu, 5 Dec 2026); the job page has them, labelled. */}
