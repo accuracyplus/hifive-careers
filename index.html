@@ -1417,7 +1417,8 @@ function CareersPage() {
                   <span className="hf-pos-card__place">{vm.entityLine}</span>
                   <h3 className="hf-pos-card__title">{vm.title}</h3>
                   <div className="hf-pos-card__meta">
-                    <span style={{unicodeBidi:'plaintext'}}>{vm.metaLine}</span>
+                    {/* No experience years on the card: they read as confusing (Sinu, 5 Dec 2026); the job page has them, labelled. */}
+                    <span style={{unicodeBidi:'plaintext'}}>{t('UAE · Full Time','الإمارات · دوام كامل')}</span>
                     <span className="hf-pos-card__open" style={{color: vm.fillLabelStyle.color}}>{vm.openShort}</span>
                   </div>
                   {vm.hasJoining && (
