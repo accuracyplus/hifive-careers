@@ -128,6 +128,15 @@
       .jp-sticky .jp-btn{width:100%;justify-content:center}
       .jp-sticky--away{transform:translateY(110%);opacity:0;pointer-events:none}
     }
+    .hf-menu-btn{display:none}
+    .hf-menu-panel{position:absolute;top:calc(100% + 6px);left:12px;right:12px;z-index:70;padding:6px;border-radius:18px;background:#fff;border:1px solid rgba(28,27,34,.08);box-shadow:0 18px 40px rgba(110,11,42,.16)}
+    .hf-menu-panel button{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border:none;background:none;border-radius:12px;font:inherit;font-size:15px;font-weight:600;color:#2a1a20;cursor:pointer}
+    .hf-menu-panel button:hover{background:rgba(180,18,58,.06);color:#b4123a}
+    @media(min-width:601px){.hf-menu-panel{display:none}}
+    @media(max-width:600px){
+      [data-r="navbtns"]:not([data-jobpage]) .hf-nav-btn{display:none!important}
+      .hf-menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-inline-start:6px;border-radius:50%;border:1px solid rgba(28,27,34,.1);background:rgba(255,255,255,.8);color:#2a1a20;cursor:pointer}
+    }
     .hf-pos-card--full{opacity:.72;cursor:default}
     .hf-pos-card:focus-visible{outline:3px solid #b4123a;outline-offset:3px}
     .hf-pos-card__place{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#b4123a;line-height:1.6}
@@ -388,6 +397,7 @@ function CareersPage() {
   const [copied, setCopied] = useState('');         // the job whose link was just copied
   const [search, setSearch] = useState('');
   const [entity, setEntity] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);   // phones: the menu behind one button (audit B4)
   const [statCount, setStatCount] = useState(0);
   const [modalPosition, setModalPosition] = useState('');
   const [modalEntity, setModalEntity] = useState('');
@@ -1177,7 +1187,15 @@ function CareersPage() {
             {newsItems.length > 0 && <button className="hf-nav-btn" onClick={() => goTo('blog')} style={{border:'none',background:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#4a4751',padding:'9px 14px',borderRadius:'99px',transition:'all .2s'}}>{t('News & insights','أخبار ورؤى')}</button>}
             <button className="hf-nav-btn" onClick={() => goTo('tracker')} style={{border:'none',background:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#4a4751',padding:'9px 14px',borderRadius:'99px',transition:'all .2s'}}>{L.navTrack}</button>
             <button className="hf-lang-btn" onClick={() => setLang(l => l==='en'?'ar':'en')} style={{cursor:'pointer',fontFamily:'inherit',fontSize:'13px',fontWeight:'700',color:'#fff',padding:'9px 18px',borderRadius:'99px',border:'none',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 6px 16px rgba(110,11,42,.28)',transition:'transform .2s'}}>{L.langLabel}</button>
+            {!JOB_SLUG && <button type="button" className="hf-menu-btn" aria-expanded={menuOpen} aria-controls="hf-menu" aria-label={menuOpen ? t('Close menu','إغلاق القائمة') : t('Menu','القائمة')} onClick={() => setMenuOpen(o => !o)}><Ic n={menuOpen ? 'X' : 'Menu'} size={20} /></button>}
           </div>
+          {menuOpen && !JOB_SLUG && (
+            <div id="hf-menu" className="hf-menu-panel">
+              {[['positions', L.navPositions], ['about', t('About','من نحن')], ...(newsItems.length ? [['blog', t('News & insights','أخبار ورؤى')]] : []), ['tracker', L.navTrack]].map(([id, label]) => (
+                <button key={id} type="button" onClick={() => { setMenuOpen(false); goTo(id); }}>{label}<Ic n="ChevronRight" size={16} /></button>
+              ))}
+            </div>
+          )}
         </nav>
 
         {jobPage}
@@ -1190,47 +1208,12 @@ function CareersPage() {
             <div style={{position:'absolute',bottom:'-80px',left:'-40px',width:'360px',height:'360px',borderRadius:'50%',background:'radial-gradient(circle,rgba(214,32,74,.16),transparent 62%)',filter:'blur(14px)',pointerEvents:'none'}}></div>
 
             {/* Filter bar */}
-            <div data-r="filterbar" style={{position:'relative',zIndex:5,margin:'18px clamp(16px,3vw,26px) 0',display:'flex',flexWrap:'wrap',alignItems:'center',gap:'10px',padding:'10px',borderRadius:'99px',background:'rgba(255,255,255,.5)',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)',border:'1px solid rgba(255,255,255,.7)',boxShadow:'0 10px 30px rgba(110,11,42,.10)',animation:'hf-up .8s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.15s'}}>
+            <div data-r="filterbar" style={{position:'relative',zIndex:5,margin:'24px clamp(24px,4vw,56px) 0',display:'flex',flexWrap:'wrap',alignItems:'center',gap:'10px',animation:'hf-up .8s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.15s'}}>
               <span style={{display:'inline-flex',alignItems:'center',gap:'8px',padding:'11px 20px',borderRadius:'99px',background:'#fff',fontSize:'13.5px',fontWeight:'700',color:'#b4123a',boxShadow:'0 2px 8px rgba(110,11,42,.10)'}}>
                 <span style={{width:'8px',height:'8px',borderRadius:'50%',background:'#d6204a',boxShadow:'0 0 0 4px rgba(214,32,74,.18)'}}></span>
                 {(()=>{ const op=filteredPositions.reduce((s,p)=>s+Math.max(0,(p.headcount||1)-(p.filled||0)),0); const un=new Set(filteredPositions.filter(p=>((p.headcount||1)-(p.filled||0))>0).map(p=>p.entity)).size; const jobs=filteredPositions.filter(p=>((p.headcount||1)-(p.filled||0))>0).length; return loading?t('Loading…','جاري التحميل…'):`${t('Now hiring','نوظف الآن')} · ${jobs} ${jobs===1?t('job open','وظيفة متاحة'):t('jobs open','وظائف متاحة')}`; })()}
               </span>
-              <div style={{display:'flex',alignItems:'center',gap:'8px',flex:'1',minWidth:'240px',justifyContent:'flex-end',flexWrap:'wrap'}}>
-                <div style={{display:'flex',alignItems:'center',gap:'8px',padding:'0 6px 0 16px',borderRadius:'99px',background:'rgba(255,255,255,.7)',minWidth:'150px'}}>
-                  <select onChange={e => setEntity(e.target.value)} value={entity} aria-label={t('Filter by facility','تصفية حسب المنشأة')} style={{appearance:'none',border:'none',background:'none',outline:'none',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#1c1b22',padding:'11px 6px',cursor:'pointer',width:'100%'}}>
-                    <option value="">{L.allEntities}</option>
-                    <option value="Accuracy Plus Medical Laboratory">Accuracy Plus Medical Laboratory</option>
-                    <option value="Herbal Park">Herbal Park</option>
-                    <option value="Atomic Drugstore">Atomic Drugstore</option>
-                    <option value="Pine Pharmacies">Pine Pharmacies</option>
-                    <option value="Al Jebal Opticals">Al Jebal Opticals</option>
-                  </select>
-                  <Ic n="ChevronDown" size={14} color="#b4123a" />
-                </div>
-                <button className="hf-filter-btn" onClick={() => scrollToId('positions')} style={{display:'inline-flex',alignItems:'center',gap:'8px',padding:'11px 22px',borderRadius:'99px',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'700',whiteSpace:'nowrap',color:'#fff',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 8px 20px rgba(110,11,42,.3)',transition:'transform .2s'}}>
-                  {L.findBtn}
-                  <Ic n="ArrowUpRight" size={15} color="#fff" />
-                </button>
-              </div>
-            </div>
-
-            {/* Icon rail */}
-            <div data-r="rail" style={{position:'absolute',insetInlineStart:'clamp(14px,2.2vw,26px)',top:'54%',transform:'translateY(-50%)',zIndex:6,display:'flex',flexDirection:'column',gap:'8px',padding:'9px',borderRadius:'99px',background:'rgba(255,255,255,.46)',backdropFilter:'blur(16px)',WebkitBackdropFilter:'blur(16px)',border:'1px solid rgba(255,255,255,.65)',boxShadow:'0 12px 30px rgba(110,11,42,.12)',animation:'hf-up .9s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.45s'}}>
-              {/* Home — scroll to top */}
-              <div onClick={()=>window.scrollTo({top:0,behavior:'smooth'})} title="Home"
-                style={{width:'42px',height:'42px',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 6px 14px rgba(110,11,42,.32)',cursor:'pointer'}}>
-                <Ic n="House" size={19} color="#fff" />
-              </div>
-              {[
-                { icon: "Search", title:"Search jobs", action:()=>{ scrollToId('positions'); setTimeout(()=>{ const inp=document.querySelector('#positions input[type=text]'); if(inp){inp.focus();inp.scrollIntoView({behavior:'smooth',block:'center'});} },400); } },
-                { icon: "LayoutGrid", title:"Browse positions", action:()=>scrollToId('positions') },
-                { icon: "MessageSquare", title:"Track my application", action:()=>scrollToId('tracker') },
-              ].map(({icon, title, action}, i) => (
-                <div key={i} className="hf-icon-btn" onClick={action} title={title}
-                  style={{width:'42px',height:'42px',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',color:'#7a4a55',transition:'all .2s',cursor:'pointer'}}>
-                  <Ic n={icon} size={18} />
-                </div>
-              ))}
+              {/* One search and filter, on the list itself (audit B2). */}
             </div>
 
             {/* Two-column: content left, upload right */}
@@ -1239,7 +1222,7 @@ function CareersPage() {
               {/* Left column */}
               <div style={{flex:'1 1 320px',minWidth:'280px',display:'flex',flexDirection:'column'}}>
                 {/* Headline */}
-                <div data-r="hpad" style={{position:'relative',zIndex:4,paddingTop:'clamp(28px,5vw,52px)',paddingBottom:'0',paddingInlineStart:'clamp(100px,10vw,130px)',paddingInlineEnd:'clamp(20px,4vw,56px)',maxWidth:'760px'}}>
+                <div data-r="hpad" style={{position:'relative',zIndex:4,paddingTop:'clamp(28px,5vw,52px)',paddingBottom:'0',paddingInlineStart:'clamp(24px,4vw,56px)',paddingInlineEnd:'clamp(20px,4vw,56px)',maxWidth:'760px'}}>
                   <h1 data-r="hero-h1" aria-label={`${L.heroTitle1} ${L.heroTitle2}`} style={{fontFamily:"'Playfair Display',serif",fontWeight:'500',fontSize:'clamp(44px,7.2vw,92px)',lineHeight:'.98',letterSpacing:'-.02em',color:'#23202b',animation:'hf-blurin .9s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.25s'}}>
                     {L.heroTitle1}<br/>
                     <span style={{background:'linear-gradient(100deg,#d6204a,#6e0b2a 60%,#b4123a)',WebkitBackgroundClip:'text',backgroundClip:'text',WebkitTextFillColor:'transparent',fontStyle:'italic',fontWeight:'600',display:'block'}}>{L.heroTitle2}</span>
@@ -1255,22 +1238,7 @@ function CareersPage() {
                 </div>
 
                 {/* Floating glass cards */}
-                <div data-r="cpad" style={{position:'relative',zIndex:4,display:'flex',flexWrap:'wrap',gap:'22px',paddingTop:'clamp(26px,4vw,40px)',paddingBottom:'clamp(22px,3vw,32px)',paddingInlineStart:'clamp(100px,10vw,130px)',paddingInlineEnd:'clamp(20px,4vw,56px)',alignItems:'flex-end'}}>
-                  {/* Stat card */}
-                  <div style={{flex:'1',minWidth:'230px',maxWidth:'310px',padding:'22px 24px',borderRadius:'24px',background:'rgba(255,255,255,.62)',backdropFilter:'blur(20px)',WebkitBackdropFilter:'blur(20px)',border:'1px solid rgba(255,255,255,.8)',boxShadow:'0 18px 44px rgba(110,11,42,.14)',animation:'hf-up .9s cubic-bezier(.2,.7,.2,1) both,hf-float 7s ease-in-out 1.4s infinite',animationDelay:'.65s',minHeight:'200px',alignSelf:'flex-end'}}>
-                    <div style={{fontWeight:'700',fontSize:'14.5px',color:'#23202b',marginBottom:'5px'}}>{L.statCardTitle}</div>
-                    <div style={{fontSize:'12.5px',lineHeight:'1.5',color:'#6b6670',marginBottom:'16px'}}>{L.statCardDesc}</div>
-                    <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:'10px'}}>
-                      <div style={{minWidth:0}}>
-                        <div style={{fontFamily:"'Playfair Display',serif",fontSize:'38px',fontWeight:'700',lineHeight:'1',color:'#b4123a'}}>{statCount}+</div>
-                        <div style={{fontSize:'11.5px',letterSpacing:'.04em',color:'#6f6a72',fontWeight:'600',marginTop:'3px'}}>{L.statTeam}</div>
-                      </div>
-                      <button className="hf-stat-btn" onClick={() => scrollToId('positions')} style={{width:'46px',height:'46px',flexShrink:0,borderRadius:'50%',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 8px 18px rgba(110,11,42,.32)',transition:'transform .2s'}}>
-                        <Ic n="ArrowUpRight" size={18} color="#fff" />
-                      </button>
-                    </div>
-                  </div>
-
+                <div data-r="cpad" style={{position:'relative',zIndex:4,display:'flex',flexWrap:'wrap',gap:'22px',paddingTop:'clamp(26px,4vw,40px)',paddingBottom:'clamp(22px,3vw,32px)',paddingInlineStart:'clamp(24px,4vw,56px)',paddingInlineEnd:'clamp(20px,4vw,56px)',alignItems:'flex-end'}}>
                   {/* Featured role card */}
                   {featured && (
                     // The same look as the job cards: the whole card opens the job's page (Sinu, 5 Dec 2026).
@@ -1322,94 +1290,7 @@ function CareersPage() {
           </div>
         </section>
 
-        {/* ENTITIES STRIP */}
-        <section style={{maxWidth:'1240px',margin:'0 auto',padding:'6px clamp(16px,4vw,48px) 18px'}}>
-          <div style={{textAlign:'center',fontSize:'11px',letterSpacing:'.18em',textTransform:'uppercase',fontWeight:'700',color:'#a59b92',marginBottom:'16px'}}>{L.entitiesLabel}</div>
-          <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'10px'}}>
-            {/* The business logos in one row (audit A8); a business without a logo, or one
-                that fails to load, keeps its name chip. */}
-            {[
-              { name: 'Accuracy Plus Medical Laboratory', logo: 'Accuracy%20Plus%20Medical%20Laboratory' },
-              { name: 'Herbal Park — Ayurveda', logo: 'Herbal%20Park%20Ayurvedic%20Health%20Center' },
-              { name: 'Atomic Drugstore', logo: 'Atomic%20Drugstore' },
-              { name: 'Pine Pharmacies', logo: '' },
-              { name: 'Al Jebal Opticals', logo: 'Al%20Jebal%20Opticals%20-%20Fujairah' },
-            ].map((b, i) => {
-              const url = b.logo ? `https://hifive-id.sinusuresh.workers.dev/logos/${b.logo}/lockup` : '';
-              return url && !badLogos[url] ? (
-                <div key={i} className="hf-unit-logo"><img src={url} alt={b.name} width="150" height="50" loading="lazy" decoding="async"
-                  onError={() => setBadLogos(x => ({ ...x, [url]: true }))} /></div>
-              ) : (
-                <div key={i} className="hf-unit-logo hf-unit-logo--text">{b.name}</div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* OPEN POSITIONS */}
-        <section id="about" style={{padding:'clamp(30px,4vw,50px) clamp(16px,4vw,48px)',scrollMarginTop:'90px',background:'#f7f3ee'}}>
-          <div style={{maxWidth:'1100px',margin:'0 auto'}}>
-            <div style={{borderRadius:'30px',overflow:'hidden',background:'linear-gradient(150deg,#2a0a18 0%,#5c0a24 50%,#3a0a18 100%)',boxShadow:'0 30px 70px -24px rgba(110,11,42,.5)',position:'relative',padding:'clamp(30px,4vw,52px) clamp(20px,4vw,48px)'}}>
-              {/* Orb decorations */}
-              <div style={{position:'absolute',top:'-60px',right:'-40px',width:'280px',height:'280px',borderRadius:'50%',background:'radial-gradient(circle,rgba(214,32,74,.35),transparent 65%)',filter:'blur(12px)',pointerEvents:'none'}}/>
-              <div style={{position:'absolute',bottom:'-40px',left:'-30px',width:'220px',height:'220px',borderRadius:'50%',background:'radial-gradient(circle,rgba(110,11,42,.3),transparent 65%)',filter:'blur(10px)',pointerEvents:'none'}}/>
-              <div style={{position:'relative',zIndex:2}}>
-                {/* Full-width photo fading into text */}
-                <div style={{position:'relative',marginBottom:'28px',borderRadius:'20px',overflow:'hidden',height:'clamp(160px,22vw,260px)'}}>
-                  <img src={TEAM_PHOTOS[photoIdx]} alt="HiFive Team"
-                    onError={e=>{e.target.style.display='none';}}
-                    style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:photoFade?1:0,transition:'opacity .4s ease'}}/>
-                  {/* Fade to dark on right so text overlaps naturally */}
-                  <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,transparent 30%,rgba(42,10,24,.85) 65%,rgba(42,10,24,1) 100%)'}}/>
-                  {/* Text overlaid on right side */}
-                  <div style={{position:'absolute',top:0,right:0,bottom:0,width:'55%',display:'flex',flexDirection:'column',justifyContent:'center',padding:'20px 24px 20px 0',zIndex:2}}>
-                    <div style={{display:'inline-block',padding:'3px 12px',borderRadius:'99px',background:'rgba(255,255,255,.1)',color:'rgba(255,255,255,.8)',fontSize:'10px',fontWeight:'800',letterSpacing:'.1em',textTransform:'uppercase',marginBottom:'10px',alignSelf:'flex-start'}}>{t('Who We Are','من نحن')}</div>
-                    <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(18px,2.5vw,28px)',fontWeight:'700',color:'#fff',lineHeight:'1.25',margin:'0 0 8px'}}>{t('Built on Purpose.','مبنيون على هدف.')}<br/><span style={{color:'#ff7a9a',fontStyle:'italic'}}>{t('Driven by People.','يقودنا الناس.')}</span></h2>
-                    <p style={{fontSize:'12px',color:'rgba(255,255,255,.65)',lineHeight:'1.7',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility across the UAE.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية عبر الإمارات.')}</p>
-                  </div>
-                  {/* Photo dots */}
-                  <div style={{position:'absolute',bottom:'10px',left:'14px',display:'flex',gap:'5px',zIndex:3}}>
-                    {TEAM_PHOTOS.map((_,i)=>(
-                      <button key={i} onClick={()=>{setPhotoIdx(i);setPhotoFade(true);}}
-                        style={{width:i===photoIdx?18:5,height:5,borderRadius:99,border:'none',cursor:'pointer',background:i===photoIdx?'#fff':'rgba(255,255,255,.4)',transition:'all .3s',padding:0}}/>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Mission + Vision side by side */}
-                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px',marginBottom:'14px'}}>
-                  <div style={{padding:'20px 22px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
-                    <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'15px',fontWeight:'700',color:'#fff',marginBottom:'10px',marginTop:0}}>{t('Our Mission','مهمتنا')}</h3>
-                    <p style={{fontSize:'12px',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility. By investing in cutting-edge diagnostics, personalized wellness, eye care, sustainable agriculture, and renewable energy solutions, we aim to enhance healthcare standards, reduce costs, and improve patient outcomes. Our mission is to foster a healthier, sustainable future through transformative healthcare solutions, benefiting individuals and communities alike.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية وتعزيز إمكانية الوصول إليها من خلال الاستثمار في التشخيص المتطور والعافية الشخصية والرعاية البصرية والزراعة المستدامة وحلول الطاقة المتجددة.')}</p>
-                  </div>
-                  <div style={{padding:'20px 22px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
-                    <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'15px',fontWeight:'700',color:'#fff',marginBottom:'10px',marginTop:0}}>{t('Our Vision','رؤيتنا')}</h3>
-                    <p style={{fontSize:'12px',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('To be a leader in healthcare innovation, recognized for sustainable and accessible solutions that empower communities and advance global wellness standards. Through strategic investments and collaborative partnerships, we envision a future where healthcare excellence and environmental stewardship are inseparable.','أن نكون رواداً في الابتكار الصحي، معروفين بحلولنا المستدامة والمتاحة التي تمكّن المجتمعات وترفع معايير العافية العالمية.')}</p>
-                  </div>
-                </div>
-                {/* Values — full width separate box */}
-                <div style={{padding:'20px 24px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
-                  <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'15px',fontWeight:'700',color:'#fff',marginBottom:'14px',marginTop:0}}>{t('Our Values','قيمنا')}</h3>
-                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:'14px'}}>
-                    {[
-                      ['Innovation','ابتكار','We champion forward-thinking ideas, adopting advanced technology and sustainable practices to transform healthcare.','نتبنى الأفكار المتطورة وأحدث التقنيات والممارسات المستدامة.'],
-                      ['Integrity','نزاهة','Our commitment to ethical practices and transparency builds trust with our stakeholders and community.','التزامنا بالممارسات الأخلاقية والشفافية يبني الثقة مع المجتمع.'],
-                      ['Excellence','تميز','We strive to provide the highest standards of quality, driven by continual improvement and patient-focused outcomes.','نسعى لأعلى معايير الجودة مدفوعين بالتحسين المستمر.'],
-                      ['Sustainability','استدامة','We prioritize eco-friendly solutions across all our ventures, balancing progress with environmental responsibility.','نولي الأولوية للحلول الصديقة للبيئة في جميع مشاريعنا.'],
-                      ['Collaboration','تعاون','By fostering strong partnerships within and beyond healthcare, we build integrated solutions that create lasting positive impact.','نبني شراكات قوية لحلول متكاملة ذات أثر إيجابي دائم.'],
-                    ].map(([en,ar,desc_en,desc_ar],i)=>(
-                      <div key={i}>
-                        <div style={{fontSize:'12px',fontWeight:'800',color:'#ff9ab5',marginBottom:'4px',letterSpacing:'.02em'}}>{t(en,ar)}</div>
-                        <p style={{fontSize:'11.5px',color:'rgba(255,255,255,.55)',lineHeight:'1.65',margin:0}}>{t(desc_en,desc_ar)}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
+        {/* OPEN POSITIONS (first after the top section: audit B1, 5 Dec 2026) */}
         <section id="positions" style={{maxWidth:'1240px',margin:'0 auto',padding:'clamp(40px,5vw,72px) clamp(16px,4vw,48px) clamp(30px,4vw,48px)',scrollMarginTop:'90px'}}>
           <div style={{display:'flex',flexWrap:'wrap',alignItems:'flex-end',justifyContent:'space-between',gap:'18px',marginBottom:'26px'}}>
             <div>
@@ -1507,59 +1388,95 @@ function CareersPage() {
           </div>
         </section>
 
-        {/* WHY HIFIVE */}
-        <section id="tracker" style={{padding:'clamp(34px,4vw,60px) clamp(16px,4vw,48px)',scrollMarginTop:'90px'}}>
-          <div style={{maxWidth:'760px',margin:'0 auto',borderRadius:'30px',overflow:'hidden',position:'relative',background:'linear-gradient(150deg,#2a0a18 0%,#5c0a24 50%,#3a0a18 100%)',boxShadow:'0 30px 70px -24px rgba(110,11,42,.5)'}}>
-            <div style={{position:'absolute',top:'-80px',right:'-60px',width:'300px',height:'300px',borderRadius:'50%',background:'radial-gradient(circle,rgba(214,32,74,.4),transparent 65%)',filter:'blur(10px)',pointerEvents:'none'}}></div>
-            <div style={{position:'relative',zIndex:2,padding:'clamp(34px,4vw,52px) clamp(22px,4vw,48px)',textAlign:'center'}}>
-              <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(26px,3.6vw,38px)',fontWeight:'600',color:'#fff',letterSpacing:'-.01em'}}>{L.trackTitle}</h2>
-              <p style={{margin:'12px auto 0',maxWidth:'480px',fontSize:'14px',color:'rgba(255,255,255,.66)',lineHeight:'1.6'}}>{L.trackSub}</p>
-              <div style={{display:'flex',gap:'10px',maxWidth:'460px',margin:'26px auto 0',flexWrap:'wrap'}}>
-                <input value={trackInput} onInput={e => { setTrackInput(e.target.value.toUpperCase()); setTrackErr(''); setTrackNotFound(false); }} onKeyDown={onTrackKey} aria-label={t('Application reference ID','رقم مرجع الطلب')} placeholder="CVDB-0123" maxLength={12} style={{flex:'1',minWidth:'180px',border:'1px solid rgba(255,255,255,.18)',borderRadius:'14px',padding:'15px 18px',fontFamily:'inherit',fontSize:'15px',fontWeight:'600',letterSpacing:'.08em',textTransform:'uppercase',color:'#fff',background:'rgba(255,255,255,.08)',outline:'none'}} />
-                <input value={trackName} onInput={e=>setTrackName(e.target.value)} onKeyDown={onTrackKey} aria-label={t('Your first name','اسمك الأول')} placeholder={t('Your first name','اسمك الأول')} style={{flex:'1',minWidth:'130px',border:'1px solid rgba(255,255,255,.18)',borderRadius:'14px',padding:'15px 18px',fontFamily:'inherit',fontSize:'14px',color:'#fff',background:'rgba(255,255,255,.08)',outline:'none'}} />
-                <button className="hf-track-btn" onClick={doTrack} style={{padding:'15px 28px',borderRadius:'14px',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'14.5px',fontWeight:'700',color:'#fff',background:'linear-gradient(135deg,#d6204a,#9a0f33)',boxShadow:'0 10px 22px rgba(214,32,74,.4)',whiteSpace:'nowrap',transition:'transform .2s'}}>{trackLoading ? '…' : L.trackBtn}</button>
-              </div>
-              {trackErr && <div style={{color:'#ff8aa0',fontSize:'13.5px',marginTop:'14px'}}>{trackErr}</div>}
-              {trackNotFound && <div style={{color:'rgba(255,255,255,.7)',fontSize:'14px',marginTop:'18px'}}>{L.trackNotFound}</div>}
+        {/* BUSINESS LOGOS */}
+        <section style={{maxWidth:'1240px',margin:'0 auto',padding:'6px clamp(16px,4vw,48px) 18px'}}>
+          <div style={{textAlign:'center',fontSize:'11px',letterSpacing:'.18em',textTransform:'uppercase',fontWeight:'700',color:'#a59b92',marginBottom:'16px'}}>{L.entitiesLabel}</div>
+          <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'10px'}}>
+            {/* The business logos in one row (audit A8); a business without a logo, or one
+                that fails to load, keeps its name chip. */}
+            {[
+              { name: 'Accuracy Plus Medical Laboratory', logo: 'Accuracy%20Plus%20Medical%20Laboratory' },
+              { name: 'Herbal Park — Ayurveda', logo: 'Herbal%20Park%20Ayurvedic%20Health%20Center' },
+              { name: 'Atomic Drugstore', logo: 'Atomic%20Drugstore' },
+              { name: 'Pine Pharmacies', logo: '' },
+              { name: 'Al Jebal Opticals', logo: 'Al%20Jebal%20Opticals%20-%20Fujairah' },
+            ].map((b, i) => {
+              const url = b.logo ? `https://hifive-id.sinusuresh.workers.dev/logos/${b.logo}/lockup` : '';
+              return url && !badLogos[url] ? (
+                <div key={i} className="hf-unit-logo"><img src={url} alt={b.name} width="150" height="50" loading="lazy" decoding="async"
+                  onError={() => setBadLogos(x => ({ ...x, [url]: true }))} /></div>
+              ) : (
+                <div key={i} className="hf-unit-logo hf-unit-logo--text">{b.name}</div>
+              );
+            })}
+          </div>
+        </section>
 
-              {trackResult && (
-                <div style={{marginTop:'26px',textAlign:'left',borderRadius:'20px',padding:'26px',background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.1)'}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:'10px',marginBottom:'20px'}}>
-                    <div>
-                      <div style={{color:'#fff',fontSize:'18px',fontWeight:'700'}}>{trackResult.name}</div>
-                      <div style={{color:'rgba(255,255,255,.5)',fontSize:'13px',marginTop:'3px'}}>{trackResult.id}</div>
-                    </div>
-                    <span style={statusBadgeStyle(trackResult.status)}>{statusLabel(trackResult.status)}</span>
+        {/* ABOUT */}
+        <section id="about" style={{padding:'clamp(30px,4vw,50px) clamp(16px,4vw,48px)',scrollMarginTop:'90px',background:'#f7f3ee'}}>
+          <div style={{maxWidth:'1100px',margin:'0 auto'}}>
+            <div style={{borderRadius:'30px',overflow:'hidden',background:'linear-gradient(150deg,#2a0a18 0%,#5c0a24 50%,#3a0a18 100%)',boxShadow:'0 30px 70px -24px rgba(110,11,42,.5)',position:'relative',padding:'clamp(30px,4vw,52px) clamp(20px,4vw,48px)'}}>
+              {/* Orb decorations */}
+              <div style={{position:'absolute',top:'-60px',right:'-40px',width:'280px',height:'280px',borderRadius:'50%',background:'radial-gradient(circle,rgba(214,32,74,.35),transparent 65%)',filter:'blur(12px)',pointerEvents:'none'}}/>
+              <div style={{position:'absolute',bottom:'-40px',left:'-30px',width:'220px',height:'220px',borderRadius:'50%',background:'radial-gradient(circle,rgba(110,11,42,.3),transparent 65%)',filter:'blur(10px)',pointerEvents:'none'}}/>
+              <div style={{position:'relative',zIndex:2}}>
+                {/* Full-width photo fading into text */}
+                <div style={{position:'relative',marginBottom:'28px',borderRadius:'20px',overflow:'hidden',height:'clamp(160px,22vw,260px)'}}>
+                  <img src={TEAM_PHOTOS[photoIdx]} alt="HiFive Team"
+                    onError={e=>{e.target.style.display='none';}}
+                    style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:photoFade?1:0,transition:'opacity .4s ease'}}/>
+                  {/* Fade to dark on right so text overlaps naturally */}
+                  <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,transparent 30%,rgba(42,10,24,.85) 65%,rgba(42,10,24,1) 100%)'}}/>
+                  {/* Text overlaid on right side */}
+                  <div style={{position:'absolute',top:0,right:0,bottom:0,width:'55%',display:'flex',flexDirection:'column',justifyContent:'center',padding:'20px 24px 20px 0',zIndex:2}}>
+                    <div style={{display:'inline-block',padding:'3px 12px',borderRadius:'99px',background:'rgba(255,255,255,.1)',color:'rgba(255,255,255,.8)',fontSize:'10px',fontWeight:'800',letterSpacing:'.1em',textTransform:'uppercase',marginBottom:'10px',alignSelf:'flex-start'}}>{t('Who We Are','من نحن')}</div>
+                    <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(18px,2.5vw,28px)',fontWeight:'700',color:'#fff',lineHeight:'1.25',margin:'0 0 8px'}}>{t('Built on Purpose.','مبنيون على هدف.')}<br/><span style={{color:'#ff7a9a',fontStyle:'italic'}}>{t('Driven by People.','يقودنا الناس.')}</span></h2>
+                    <p style={{fontSize:'12px',color:'rgba(255,255,255,.65)',lineHeight:'1.7',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility across the UAE.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية عبر الإمارات.')}</p>
                   </div>
-                  <div data-r="trackgrid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'16px'}}>
-                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.posWord}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.position}</div></div>
-                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.entityWord}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.entity}</div></div>
-                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.appliedOn}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.submittedDate ? dmy(trackResult.submittedDate) : '—'}</div></div>
-                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.interviewDate}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.interviewDate ? dmy(trackResult.interviewDate) : '—'}</div></div>
-                  </div>
-                  <div style={{marginTop:'22px',paddingTop:'18px',borderTop:'1px solid rgba(255,255,255,.1)'}}>
-                    <div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'14px'}}>{L.progressLabel}</div>
-                    <div style={{display:'flex',alignItems:'flex-start'}}>
-                      {timelineNodes.map((n, i) => (
-                        <React.Fragment key={i}>
-                          {n.isDot && (
-                            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:'7px',flex:'0 0 auto',width:'64px'}}>
-                              <div style={{width:'30px',height:'30px',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12.5px',fontWeight:'700',background:n.dotBg,color:n.dotColor}}>{n.dotText}</div>
-                              <div style={{fontSize:'10px',textAlign:'center',lineHeight:'1.3',color:n.labelColor,fontWeight:n.labelWeight}}>{n.labelText}</div>
-                            </div>
-                          )}
-                          {n.isLine && <div style={{flex:'1',height:'2px',marginTop:'14px',borderRadius:'2px',background:n.lineBg}}></div>}
-                        </React.Fragment>
-                      ))}
-                    </div>
+                  {/* Photo dots */}
+                  <div style={{position:'absolute',bottom:'10px',left:'14px',display:'flex',gap:'5px',zIndex:3}}>
+                    {TEAM_PHOTOS.map((_,i)=>(
+                      <button key={i} onClick={()=>{setPhotoIdx(i);setPhotoFade(true);}}
+                        style={{width:i===photoIdx?18:5,height:5,borderRadius:99,border:'none',cursor:'pointer',background:i===photoIdx?'#fff':'rgba(255,255,255,.4)',transition:'all .3s',padding:0}}/>
+                    ))}
                   </div>
                 </div>
-              )}
+
+                {/* Mission + Vision side by side */}
+                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px',marginBottom:'14px'}}>
+                  <div style={{padding:'20px 22px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
+                    <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'15px',fontWeight:'700',color:'#fff',marginBottom:'10px',marginTop:0}}>{t('Our Mission','مهمتنا')}</h3>
+                    <p style={{fontSize:'12px',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility. By investing in cutting-edge diagnostics, personalized wellness, eye care, sustainable agriculture, and renewable energy solutions, we aim to enhance healthcare standards, reduce costs, and improve patient outcomes. Our mission is to foster a healthier, sustainable future through transformative healthcare solutions, benefiting individuals and communities alike.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية وتعزيز إمكانية الوصول إليها من خلال الاستثمار في التشخيص المتطور والعافية الشخصية والرعاية البصرية والزراعة المستدامة وحلول الطاقة المتجددة.')}</p>
+                  </div>
+                  <div style={{padding:'20px 22px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
+                    <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'15px',fontWeight:'700',color:'#fff',marginBottom:'10px',marginTop:0}}>{t('Our Vision','رؤيتنا')}</h3>
+                    <p style={{fontSize:'12px',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('To be a leader in healthcare innovation, recognized for sustainable and accessible solutions that empower communities and advance global wellness standards. Through strategic investments and collaborative partnerships, we envision a future where healthcare excellence and environmental stewardship are inseparable.','أن نكون رواداً في الابتكار الصحي، معروفين بحلولنا المستدامة والمتاحة التي تمكّن المجتمعات وترفع معايير العافية العالمية.')}</p>
+                  </div>
+                </div>
+                {/* Values — full width separate box */}
+                <div style={{padding:'20px 24px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
+                  <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'15px',fontWeight:'700',color:'#fff',marginBottom:'14px',marginTop:0}}>{t('Our Values','قيمنا')}</h3>
+                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:'14px'}}>
+                    {[
+                      ['Innovation','ابتكار','We champion forward-thinking ideas, adopting advanced technology and sustainable practices to transform healthcare.','نتبنى الأفكار المتطورة وأحدث التقنيات والممارسات المستدامة.'],
+                      ['Integrity','نزاهة','Our commitment to ethical practices and transparency builds trust with our stakeholders and community.','التزامنا بالممارسات الأخلاقية والشفافية يبني الثقة مع المجتمع.'],
+                      ['Excellence','تميز','We strive to provide the highest standards of quality, driven by continual improvement and patient-focused outcomes.','نسعى لأعلى معايير الجودة مدفوعين بالتحسين المستمر.'],
+                      ['Sustainability','استدامة','We prioritize eco-friendly solutions across all our ventures, balancing progress with environmental responsibility.','نولي الأولوية للحلول الصديقة للبيئة في جميع مشاريعنا.'],
+                      ['Collaboration','تعاون','By fostering strong partnerships within and beyond healthcare, we build integrated solutions that create lasting positive impact.','نبني شراكات قوية لحلول متكاملة ذات أثر إيجابي دائم.'],
+                    ].map(([en,ar,desc_en,desc_ar],i)=>(
+                      <div key={i}>
+                        <div style={{fontSize:'12px',fontWeight:'800',color:'#ff9ab5',marginBottom:'4px',letterSpacing:'.02em'}}>{t(en,ar)}</div>
+                        <p style={{fontSize:'11.5px',color:'rgba(255,255,255,.55)',lineHeight:'1.65',margin:0}}>{t(desc_en,desc_ar)}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* BULK CV DROP */}
+        {/* WHY HIFIVE */}
         <section style={{maxWidth:'1240px',margin:'0 auto',padding:'clamp(30px,4vw,56px) clamp(16px,4vw,48px)'}}>
           <div style={{textAlign:'center',marginBottom:'34px'}}>
             <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(26px,3.6vw,40px)',fontWeight:'600',letterSpacing:'-.02em',color:'#23202b'}}>{L.whyTitle}</h2>
@@ -1582,7 +1499,7 @@ function CareersPage() {
           </div>
         </section>
 
-        {/* TRACKER */}
+        {/* CV DROP */}
         <section id="cvdrop" style={{maxWidth:'820px',margin:'0 auto',padding:'clamp(30px,4vw,56px) clamp(16px,4vw,48px)'}}>
           <div style={{textAlign:'center',marginBottom:'28px'}}>
             <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(26px,3.6vw,40px)',fontWeight:'600',letterSpacing:'-.02em',color:'#23202b'}}>{L.bulkTitle}</h2>
@@ -1683,7 +1600,57 @@ function CareersPage() {
           )}
         </section>
 
-        {/* FOOTER */}
+        {/* TRACK YOUR APPLICATION (smaller, beside the CV drop: audit B6) */}
+        <section id="tracker" style={{padding:'clamp(16px,3vw,32px) clamp(16px,4vw,48px) clamp(34px,4vw,56px)',scrollMarginTop:'90px'}}>
+          <div style={{maxWidth:'640px',margin:'0 auto',borderRadius:'24px',overflow:'hidden',position:'relative',background:'linear-gradient(150deg,#2a0a18 0%,#5c0a24 50%,#3a0a18 100%)',boxShadow:'0 30px 70px -24px rgba(110,11,42,.5)'}}>
+            <div style={{position:'absolute',top:'-80px',right:'-60px',width:'300px',height:'300px',borderRadius:'50%',background:'radial-gradient(circle,rgba(214,32,74,.4),transparent 65%)',filter:'blur(10px)',pointerEvents:'none'}}></div>
+            <div style={{position:'relative',zIndex:2,padding:'clamp(24px,3vw,36px) clamp(20px,3vw,36px)',textAlign:'center'}}>
+              <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(22px,2.8vw,28px)',fontWeight:'600',color:'#fff',letterSpacing:'-.01em'}}>{L.trackTitle}</h2>
+              <p style={{margin:'12px auto 0',maxWidth:'480px',fontSize:'14px',color:'rgba(255,255,255,.66)',lineHeight:'1.6'}}>{L.trackSub}</p>
+              <div style={{display:'flex',gap:'10px',maxWidth:'460px',margin:'26px auto 0',flexWrap:'wrap'}}>
+                <input value={trackInput} onInput={e => { setTrackInput(e.target.value.toUpperCase()); setTrackErr(''); setTrackNotFound(false); }} onKeyDown={onTrackKey} aria-label={t('Application reference ID','رقم مرجع الطلب')} placeholder="CVDB-0123" maxLength={12} style={{flex:'1',minWidth:'180px',border:'1px solid rgba(255,255,255,.18)',borderRadius:'14px',padding:'15px 18px',fontFamily:'inherit',fontSize:'15px',fontWeight:'600',letterSpacing:'.08em',textTransform:'uppercase',color:'#fff',background:'rgba(255,255,255,.08)',outline:'none'}} />
+                <input value={trackName} onInput={e=>setTrackName(e.target.value)} onKeyDown={onTrackKey} aria-label={t('Your first name','اسمك الأول')} placeholder={t('Your first name','اسمك الأول')} style={{flex:'1',minWidth:'130px',border:'1px solid rgba(255,255,255,.18)',borderRadius:'14px',padding:'15px 18px',fontFamily:'inherit',fontSize:'14px',color:'#fff',background:'rgba(255,255,255,.08)',outline:'none'}} />
+                <button className="hf-track-btn" onClick={doTrack} style={{padding:'15px 28px',borderRadius:'14px',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'14.5px',fontWeight:'700',color:'#fff',background:'linear-gradient(135deg,#d6204a,#9a0f33)',boxShadow:'0 10px 22px rgba(214,32,74,.4)',whiteSpace:'nowrap',transition:'transform .2s'}}>{trackLoading ? '…' : L.trackBtn}</button>
+              </div>
+              {trackErr && <div style={{color:'#ff8aa0',fontSize:'13.5px',marginTop:'14px'}}>{trackErr}</div>}
+              {trackNotFound && <div style={{color:'rgba(255,255,255,.7)',fontSize:'14px',marginTop:'18px'}}>{L.trackNotFound}</div>}
+
+              {trackResult && (
+                <div style={{marginTop:'26px',textAlign:'left',borderRadius:'20px',padding:'26px',background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.1)'}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:'10px',marginBottom:'20px'}}>
+                    <div>
+                      <div style={{color:'#fff',fontSize:'18px',fontWeight:'700'}}>{trackResult.name}</div>
+                      <div style={{color:'rgba(255,255,255,.5)',fontSize:'13px',marginTop:'3px'}}>{trackResult.id}</div>
+                    </div>
+                    <span style={statusBadgeStyle(trackResult.status)}>{statusLabel(trackResult.status)}</span>
+                  </div>
+                  <div data-r="trackgrid" style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'16px'}}>
+                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.posWord}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.position}</div></div>
+                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.entityWord}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.entity}</div></div>
+                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.appliedOn}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.submittedDate ? dmy(trackResult.submittedDate) : '—'}</div></div>
+                    <div><div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'3px'}}>{L.interviewDate}</div><div style={{color:'#fff',fontSize:'13.5px',fontWeight:'600'}}>{trackResult.interviewDate ? dmy(trackResult.interviewDate) : '—'}</div></div>
+                  </div>
+                  <div style={{marginTop:'22px',paddingTop:'18px',borderTop:'1px solid rgba(255,255,255,.1)'}}>
+                    <div style={{color:'rgba(255,255,255,.5)',fontSize:'11.5px',marginBottom:'14px'}}>{L.progressLabel}</div>
+                    <div style={{display:'flex',alignItems:'flex-start'}}>
+                      {timelineNodes.map((n, i) => (
+                        <React.Fragment key={i}>
+                          {n.isDot && (
+                            <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:'7px',flex:'0 0 auto',width:'64px'}}>
+                              <div style={{width:'30px',height:'30px',borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12.5px',fontWeight:'700',background:n.dotBg,color:n.dotColor}}>{n.dotText}</div>
+                              <div style={{fontSize:'10px',textAlign:'center',lineHeight:'1.3',color:n.labelColor,fontWeight:n.labelWeight}}>{n.labelText}</div>
+                            </div>
+                          )}
+                          {n.isLine && <div style={{flex:'1',height:'2px',marginTop:'14px',borderRadius:'2px',background:n.lineBg}}></div>}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* ── Blog & News ──────────────────────────────────────────────── */}
         {shown('show.news') && newsItems.length > 0 && (
