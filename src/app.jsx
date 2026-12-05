@@ -115,9 +115,9 @@ async function copyText(text) {
 // ── Bot check (Cloudflare Turnstile) ──────────────────────────────────────
 // The recruitment worker checks it on CV uploads and status checks. Invisible
 // unless Cloudflare wants a click, when a small box appears at the bottom.
-// Empty site key = off. A passed check comes back as a 15-minute pass, kept
+// Empty site key = off. Site key set 05-12-2026 (Sinu's widget for careers.hifiveholdings.ae); the worker checks only once TURNSTILE_SECRET_KEY is saved. A passed check comes back as a 15-minute pass, kept
 // for this tab, so a bulk CV drop is checked once.
-const TURNSTILE_SITEKEY = '';
+const TURNSTILE_SITEKEY = '0x4AAAAAAGg5cXqqyYrCM7SP';
 let _cfWidget = null, _cfWaiting = null;
 function cfStoredPass() {
   try { const p = sessionStorage.getItem('hf-cfpass') || ''; return Number(p.split('.')[0]) > Date.now() + 30000 ? p : ''; } catch { return ''; }

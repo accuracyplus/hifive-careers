@@ -171,7 +171,7 @@ async function copyText(text) {
   el.remove();
   return ok;
 }
-const TURNSTILE_SITEKEY = '';
+const TURNSTILE_SITEKEY = '0x4AAAAAAGg5cXqqyYrCM7SP';
 let _cfWidget = null,
   _cfWaiting = null;
 function cfStoredPass() {
