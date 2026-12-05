@@ -131,6 +131,10 @@
     .hf-pos-card--full{opacity:.72;cursor:default}
     .hf-pos-card:focus-visible{outline:3px solid #b4123a;outline-offset:3px}
     .hf-pos-card__place{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#b4123a;line-height:1.6}
+    .hf-unit-logo{display:flex;align-items:center;justify-content:center;height:72px;min-width:170px;padding:10px 18px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(110,11,42,.06)}
+    .hf-unit-logo img{display:block;width:150px;height:50px;object-fit:contain}
+    .hf-unit-logo--text{font-size:14px;font-weight:700;color:#4a4751}
+    @media (max-width:600px){.hf-unit-logo{min-width:0;flex:1 1 40%;height:62px}.hf-unit-logo img{width:120px;height:40px}}
     .hf-pos-card__place--loc{display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:#7a4a55}
     .hf-pos-card__title{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;color:#23202b;line-height:1.25;margin:8px 0 8px}
     .hf-pos-card-open:hover .hf-pos-card__title{color:#b4123a}
@@ -524,7 +528,7 @@ function CareersPage() {
     whyTitle: c('why.title', t('Why Join HiFive?','لماذا تنضم إلى هايفايف؟')),
     whySub: t('We grow together','ننمو معاً'),
     whyHealthcareLeader: t('Healthcare Leader','رائد الرعاية الصحية'),
-    whyHealthcareDesc: t('CAP & ISO 15189:2022 accredited laboratory and DOH-licensed clinics. Branches across Abu Dhabi, Dubai, Sharjah, Fujairah & Ras Al Khaimah.','مختبر معتمد من CAP وISO 15189:2022 وعيادات مرخصة من DOH. فروع في أبوظبي ودبي والشارقة والفجيرة ورأس الخيمة.'),
+    whyHealthcareDesc: t('CAP and ISO 15189 accredited laboratory and DOH-licensed clinics.','مختبر معتمد من CAP وISO 15189 وعيادات مرخصة من دائرة الصحة.'),
     why1Title: c('why.1.title', t('Healthcare Leader','رائد في الرعاية')),
     why1Desc: c('why.1.desc', t('ISO 15189:2022 accredited laboratory and DOH-licensed clinics.','مختبر معتمد وعيادات مرخصة من دائرة الصحة.')),
     why2Title: c('why.2.title', t('UAE-Wide Operations','عمليات في الإمارات')),
@@ -612,18 +616,19 @@ function CareersPage() {
       .catch(()=>{});
   }, []);
 
-  const [newsItems, setNewsItems] = useState([
-    {tag:'Growth',date:'June 2026',title:'HiFive Expands Herbal Park to a Second Location',body:'We are excited to announce the planned expansion of Herbal Park Ayurvedic Health Center, serving more communities with authentic Ayurvedic care.'},
-    {tag:'Team',date:'May 2026',title:'130+ Strong: Our People-First Culture',body:'From Pine Pharmacies to Al Jebal Opticals, our team reflects the diversity and dedication that drives exceptional service standards.'},
-    {tag:'Healthcare',date:'April 2026',title:'Accuracy Plus Medical Laboratory Achieves ISO 15189 Accreditation Renewal',body:'Accuracy Plus Medical Laboratory continues its commitment to diagnostic excellence with a successful ISO 15189 accreditation renewal.'},
-  ]);
+  // News comes from the portal only, and only posts from the last 90 days are shown;
+  // with none, the section and its menu link stay away (audit A5, 5 Dec 2026).
+  const [newsItems, setNewsItems] = useState([]);
 
-  // Load news from Excel News sheet (falls back to static items above if sheet doesn't exist yet)
   useEffect(() => {
     fetch(`${WORKER}/get-news`)
       .then(r => r.json())
-      .then(d => { if (d.posts && d.posts.length > 0) setNewsItems(d.posts); })
-      .catch(() => {}); // keep static fallback on error
+      .then(d => {
+        const cutoff = Date.now() - 90 * 24 * 3600 * 1000;
+        const when = (v) => { const m = String(v || '').match(/^(\d{2})-(\d{2})-(\d{4})$/); return m ? Date.parse(`${m[3]}-${m[2]}-${m[1]}`) : Date.parse(v); };
+        setNewsItems((d.posts || []).filter(p => when(p.date) >= cutoff));
+      })
+      .catch(() => {});
   }, []);
 
   // One visit per browser session, counted by the recruitment portal for its
@@ -717,6 +722,10 @@ function CareersPage() {
     "al jebal group of opticals": "Al Jebal Opticals",
     "apml": "Accuracy Plus Medical Laboratory",
   };
+  // Job titles as HR typed them, tidied for reading only: "Sales Executive- Female
+  // Products" reads "Sales Executive – Female Products" (audit A3). The portal's data
+  // and the job's address are not touched.
+  const tidyTitle = (raw) => String(raw || '').replace(/\s*-\s+|\s+-\s*/g, ' – ').replace(/\s{2,}/g, ' ').trim();
   const normEntity = (raw) => raw ? (ENTITY_NORM[raw.trim().toLowerCase()] || raw) : raw;
 
   const filteredPositions = useMemo(() => {
@@ -734,7 +743,8 @@ function CareersPage() {
     const isFull = pct >= 100;
     const isAlmost = pct >= 50 && pct < 100;
     const barColor = isFull ? '#c0392b' : isAlmost ? '#d98a14' : '#1e8449';
-    const labelColor = isFull ? '#c0392b' : isAlmost ? '#b8740f' : '#1a7a42';
+    // One calm colour for openings; only "Filled" stands out (audit A2, 5 Dec 2026).
+    const labelColor = isFull ? '#c0392b' : '#5b4a52';
     let meta = t('UAE · Full Time','الإمارات · دوام كامل');
     if (p.experienceRequired) meta += ` · ${p.experienceRequired}`;
     // gender preference intentionally not shown in public job listings
@@ -743,10 +753,12 @@ function CareersPage() {
     const upcoming = !!p.expectedJoining && String(p.expectedJoining).slice(0, 10) >= new Date().toISOString().slice(0, 10);
     const left = total - filled;
     return {
-      title: p.customPosition || p.position,
+      title: tidyTitle(p.customPosition || p.position),
       // The facility's own logo, from HiFive ID (7 Nov 2026): the portal sends it with
       // each job when the facility has one. Only an https link from HiFive ID is used.
-      logo: p.logo && /^https:\/\/hifive-id\.sinusuresh\.workers\.dev\/logos\//.test(String(p.logo.url || '')) ? p.logo : null,
+      logo: p.logo && /^https:\/\/hifive-id\.sinusuresh\.workers\.dev\/logos\//.test(String(p.logo.url || '')) ? p.logo
+        // Group jobs carry no facility logo: the group's own (audit A1).
+        : /^hifive holdings$/i.test(String(p.entity || '').trim()) ? { url: 'https://hifive-id.sinusuresh.workers.dev/logos/HiFive%20Holdings/lockup', alt: 'HiFive Holdings' } : null,
       entityLine: p.entity + (p.branch ? ` · ${p.branch}` : ''),
       metaLine: meta,
       hasJoining: upcoming,
@@ -1162,7 +1174,7 @@ function CareersPage() {
           <div data-r="navbtns" data-jobpage={JOB_SLUG ? '' : undefined} style={{display:'flex',alignItems:'center',gap:'6px'}}>
             <button className="hf-nav-btn" onClick={() => goTo('positions')} style={{border:'none',background:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#4a4751',padding:'9px 14px',borderRadius:'99px',transition:'all .2s'}}>{L.navPositions}</button>
             <button className="hf-nav-btn" onClick={() => goTo('about')} style={{border:'none',background:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#4a4751',padding:'9px 14px',borderRadius:'99px',transition:'all .2s'}}>{t('About','من نحن')}</button>
-            <button className="hf-nav-btn" onClick={() => goTo('blog')} style={{border:'none',background:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#4a4751',padding:'9px 14px',borderRadius:'99px',transition:'all .2s'}}>{t('News & insights','أخبار ورؤى')}</button>
+            {newsItems.length > 0 && <button className="hf-nav-btn" onClick={() => goTo('blog')} style={{border:'none',background:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#4a4751',padding:'9px 14px',borderRadius:'99px',transition:'all .2s'}}>{t('News & insights','أخبار ورؤى')}</button>}
             <button className="hf-nav-btn" onClick={() => goTo('tracker')} style={{border:'none',background:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'13.5px',fontWeight:'600',color:'#4a4751',padding:'9px 14px',borderRadius:'99px',transition:'all .2s'}}>{L.navTrack}</button>
             <button className="hf-lang-btn" onClick={() => setLang(l => l==='en'?'ar':'en')} style={{cursor:'pointer',fontFamily:'inherit',fontSize:'13px',fontWeight:'700',color:'#fff',padding:'9px 18px',borderRadius:'99px',border:'none',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 6px 16px rgba(110,11,42,.28)',transition:'transform .2s'}}>{L.langLabel}</button>
           </div>
@@ -1181,7 +1193,7 @@ function CareersPage() {
             <div data-r="filterbar" style={{position:'relative',zIndex:5,margin:'18px clamp(16px,3vw,26px) 0',display:'flex',flexWrap:'wrap',alignItems:'center',gap:'10px',padding:'10px',borderRadius:'99px',background:'rgba(255,255,255,.5)',backdropFilter:'blur(18px)',WebkitBackdropFilter:'blur(18px)',border:'1px solid rgba(255,255,255,.7)',boxShadow:'0 10px 30px rgba(110,11,42,.10)',animation:'hf-up .8s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.15s'}}>
               <span style={{display:'inline-flex',alignItems:'center',gap:'8px',padding:'11px 20px',borderRadius:'99px',background:'#fff',fontSize:'13.5px',fontWeight:'700',color:'#b4123a',boxShadow:'0 2px 8px rgba(110,11,42,.10)'}}>
                 <span style={{width:'8px',height:'8px',borderRadius:'50%',background:'#d6204a',boxShadow:'0 0 0 4px rgba(214,32,74,.18)'}}></span>
-                {(()=>{ const op=filteredPositions.reduce((s,p)=>s+Math.max(0,(p.headcount||1)-(p.filled||0)),0); const un=new Set(filteredPositions.filter(p=>((p.headcount||1)-(p.filled||0))>0).map(p=>p.entity)).size; return loading?t('Loading…','جاري التحميل…'):`${t('Now Hiring','نوظف الآن')} · ${un} ${t('Units','وحدات')} · ${op} ${t('Open','وظيفة مفتوحة')}`; })()}
+                {(()=>{ const op=filteredPositions.reduce((s,p)=>s+Math.max(0,(p.headcount||1)-(p.filled||0)),0); const un=new Set(filteredPositions.filter(p=>((p.headcount||1)-(p.filled||0))>0).map(p=>p.entity)).size; const jobs=filteredPositions.filter(p=>((p.headcount||1)-(p.filled||0))>0).length; return loading?t('Loading…','جاري التحميل…'):`${t('Now hiring','نوظف الآن')} · ${jobs} ${jobs===1?t('job open','وظيفة متاحة'):t('jobs open','وظائف متاحة')}`; })()}
               </span>
               <div style={{display:'flex',alignItems:'center',gap:'8px',flex:'1',minWidth:'240px',justifyContent:'flex-end',flexWrap:'wrap'}}>
                 <div style={{display:'flex',alignItems:'center',gap:'8px',padding:'0 6px 0 16px',borderRadius:'99px',background:'rgba(255,255,255,.7)',minWidth:'150px'}}>
@@ -1278,7 +1290,7 @@ function CareersPage() {
                       </div>
                       <div className="hf-pos-card__meta">
                         <span>{L.uaeFullTime}</span>
-                        {featured.metaTag && <span className="hf-pos-card__open" style={{color:'#1a7a42'}}>{featured.metaTag}</span>}
+                        {featured.metaTag && <span className="hf-pos-card__open" style={{color:'#5b4a52'}}>{featured.metaTag}</span>}
                       </div>
                       <div className="hf-pos-card__foot">
                         <span className="hf-pos-card__cta">
@@ -1314,11 +1326,23 @@ function CareersPage() {
         <section style={{maxWidth:'1240px',margin:'0 auto',padding:'6px clamp(16px,4vw,48px) 18px'}}>
           <div style={{textAlign:'center',fontSize:'11px',letterSpacing:'.18em',textTransform:'uppercase',fontWeight:'700',color:'#a59b92',marginBottom:'16px'}}>{L.entitiesLabel}</div>
           <div style={{display:'flex',flexWrap:'wrap',justifyContent:'center',gap:'10px'}}>
-            {['Accuracy Plus Medical Laboratory','Herbal Park — Ayurveda','Atomic Drugstore','Pine Pharmacies','Al Jebal Opticals'].map((name, i) => (
-              <div key={i} style={{display:'inline-flex',alignItems:'center',gap:'9px',padding:'11px 20px',borderRadius:'99px',background:'rgba(255,255,255,.62)',backdropFilter:'blur(14px)',WebkitBackdropFilter:'blur(14px)',border:'1px solid rgba(255,255,255,.75)',boxShadow:'0 6px 18px rgba(110,11,42,.07)',fontSize:'13px',fontWeight:'600',color:'#3a3640'}}>
-                <span style={{width:'7px',height:'7px',borderRadius:'50%',background:'#d6204a',flexShrink:0}}></span>{name}
-              </div>
-            ))}
+            {/* The business logos in one row (audit A8); a business without a logo, or one
+                that fails to load, keeps its name chip. */}
+            {[
+              { name: 'Accuracy Plus Medical Laboratory', logo: 'Accuracy%20Plus%20Medical%20Laboratory' },
+              { name: 'Herbal Park — Ayurveda', logo: 'Herbal%20Park%20Ayurvedic%20Health%20Center' },
+              { name: 'Atomic Drugstore', logo: 'Atomic%20Drugstore' },
+              { name: 'Pine Pharmacies', logo: '' },
+              { name: 'Al Jebal Opticals', logo: 'Al%20Jebal%20Opticals%20-%20Fujairah' },
+            ].map((b, i) => {
+              const url = b.logo ? `https://hifive-id.sinusuresh.workers.dev/logos/${b.logo}/lockup` : '';
+              return url && !badLogos[url] ? (
+                <div key={i} className="hf-unit-logo"><img src={url} alt={b.name} width="150" height="50" loading="lazy" decoding="async"
+                  onError={() => setBadLogos(x => ({ ...x, [url]: true }))} /></div>
+              ) : (
+                <div key={i} className="hf-unit-logo hf-unit-logo--text">{b.name}</div>
+              );
+            })}
           </div>
         </section>
 
@@ -1451,15 +1475,13 @@ function CareersPage() {
                       onError={() => setBadLogos(b => ({ ...b, [vm.logo.url]: true }))}
                       style={{display:'block',width:'120px',height:'40px',objectFit:'contain',objectPosition:'left center',marginBottom:'8px'}}/>
                   )}
-                  {/* The logo already names the business: under it, the place alone (Sinu, 5 Dec 2026).
-                      No logo, or it did not load: the business and the place, as before. */}
-                  {vm.logo && !badLogos[vm.logo.url]
-                    ? (p.branch ? <span className="hf-pos-card__place hf-pos-card__place--loc"><Ic n="MapPin" size={12} />{p.branch}</span> : null)
-                    : <span className="hf-pos-card__place">{vm.entityLine}</span>}
+                  {/* The logo names the business; the place moves to the line under the title
+                      (audit A4). No logo, or it did not load: the business name here. */}
+                  {!(vm.logo && !badLogos[vm.logo.url]) && <span className="hf-pos-card__place">{p.entity}</span>}
                   <h3 className="hf-pos-card__title">{vm.title}</h3>
                   <div className="hf-pos-card__meta">
-                    {/* No experience years on the card: they read as confusing (Sinu, 5 Dec 2026); the job page has them, labelled. */}
-                    <span style={{unicodeBidi:'plaintext'}}>{t('UAE · Full Time','الإمارات · دوام كامل')}</span>
+                    {/* No experience years on the card (Sinu, 5 Dec 2026); the place, not "UAE" again (audit A4). */}
+                    <span style={{display:'inline-flex',alignItems:'center',gap:'5px',unicodeBidi:'plaintext'}}><Ic n="MapPin" size={12} color="#b4123a" />{p.branch || t('UAE','الإمارات')} · {t('Full time','دوام كامل')}</span>
                     <span className="hf-pos-card__open" style={{color: vm.fillLabelStyle.color}}>{vm.openShort}</span>
                   </div>
                   {vm.hasJoining && (
@@ -1545,13 +1567,14 @@ function CareersPage() {
           </div>
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:'18px'}}>
             {[
-              { title: L.why2Title, desc: L.why2Desc },
-              { title: L.why3Title, desc: L.why3Desc },
-              { title: L.why4Title, desc: L.why4Desc },
-              { title: L.whyHealthcareLeader, desc: L.whyHealthcareDesc },
+              { icon: 'MapPin',        title: L.why2Title, desc: L.why2Desc },
+              { icon: 'GraduationCap', title: L.why3Title, desc: L.why3Desc },
+              { icon: 'Users',         title: L.why4Title, desc: L.why4Desc },
+              { icon: 'ShieldCheck',   title: L.whyHealthcareLeader, desc: L.whyHealthcareDesc },
             ].map((card, i) => (
               <div key={i} className="hf-why-card" style={{padding:'28px 24px',borderRadius:'24px',background:'rgba(255,255,255,.6)',backdropFilter:'blur(16px)',WebkitBackdropFilter:'blur(16px)',border:'1px solid rgba(255,255,255,.78)',boxShadow:'0 12px 34px rgba(110,11,42,.09)',transition:'transform .25s,box-shadow .25s'}}>
 
+                <div style={{width:'42px',height:'42px',borderRadius:'12px',display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(180,18,58,.08)',marginBottom:'14px'}}><Ic n={card.icon} size={20} color="#b4123a" /></div>
                 <div style={{fontWeight:'700',fontSize:'15px',color:'#23202b',marginBottom:'6px'}}>{card.title}</div>
                 <div style={{fontSize:'13px',color:'#6b6670',lineHeight:'1.55'}}>{card.desc}</div>
               </div>
@@ -1663,13 +1686,12 @@ function CareersPage() {
         {/* FOOTER */}
 
         {/* ── Blog & News ──────────────────────────────────────────────── */}
-        {shown('show.news') && (
+        {shown('show.news') && newsItems.length > 0 && (
           <section id="blog" style={{position:'relative',overflow:'hidden',background:'linear-gradient(135deg,#1a0a12 0%,#2a0d1e 40%,#1c0b16 100%)',padding:'clamp(50px,6vw,80px) clamp(16px,4vw,48px)',scrollMarginTop:'90px'}}>
             <div style={{position:'absolute',top:'-20%',right:'-10%',width:'55vw',height:'55vw',maxWidth:500,maxHeight:500,borderRadius:'50%',background:'radial-gradient(circle,rgba(180,18,58,.24),transparent 65%)',filter:'blur(30px)',animation:'hf-drift 26s ease-in-out infinite reverse',pointerEvents:'none'}}/>
             <div style={{position:'absolute',bottom:'-15%',left:'-5%',width:'45vw',height:'45vw',maxWidth:400,maxHeight:400,borderRadius:'50%',background:'radial-gradient(circle,rgba(110,11,42,.2),transparent 66%)',filter:'blur(26px)',animation:'hf-drift 32s ease-in-out infinite',pointerEvents:'none'}}/>
             <div style={{maxWidth:'1100px',margin:'0 auto',position:'relative',zIndex:1}}>
               <div style={{textAlign:'center',marginBottom:'40px'}}>
-                <div style={{display:'inline-block',padding:'5px 16px',borderRadius:'99px',background:'rgba(255,255,255,.12)',color:'rgba(255,255,255,.85)',fontSize:'11.5px',fontWeight:'800',letterSpacing:'.08em',textTransform:'uppercase',marginBottom:'14px'}}>{t('Latest','آخر الأخبار')}</div>
                 <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(28px,4vw,38px)',fontWeight:'700',color:'#fff',margin:'0 0 12px'}}>{t('News & Insights','أخبار ورؤى')}</h2>
                 <p style={{fontSize:'14px',color:'rgba(255,255,255,.6)',margin:0}}>{t('Updates from HiFive Holdings — our growth, our people, our community.','تحديثات من هايفايف هولدينجز.')}</p>
               </div>
