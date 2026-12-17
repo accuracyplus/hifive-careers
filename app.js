@@ -728,6 +728,7 @@ function CareersPage() {
     return open;
   }, [allVMs, lang]);
   const [newsModal, setNewsModal] = useState(null);
+  const newsDown = useRef(false);
   const [cvScan, setCvScan] = useState(false);
   const dobOk = v => {
     const y = Number(String(v || '').slice(0, 4)),
@@ -3916,7 +3917,15 @@ function CareersPage() {
       "aria-hidden": "true"
     }, "\xB7"));
   }))))), newsModal && React.createElement("div", {
-    onClick: () => setNewsModal(null),
+    onMouseDown: e => {
+      newsDown.current = e.target === e.currentTarget;
+    },
+    onClick: e => {
+      if (e.target === e.currentTarget && newsDown.current) {
+        newsDown.current = false;
+        setNewsModal(null);
+      }
+    },
     onKeyDown: e => {
       if (e.key === 'Escape') setNewsModal(null);
     },

@@ -631,6 +631,7 @@ function CareersPage() {
   }, [allVMs, lang]);
 
   const [newsModal, setNewsModal] = useState(null); // {title, body, date, tag} for full news article
+  const newsDown = useRef(false); // the press began on the news pop-up's backdrop
 
   const [cvScan, setCvScan] = useState(false);
   // Age 15 to 90 at most: the worker leaves out anything else.
@@ -1589,7 +1590,8 @@ function CareersPage() {
       {/* APPLY MODAL */}
       {/* News article popup */}
       {newsModal && (
-        <div onClick={()=>setNewsModal(null)} onKeyDown={e => { if (e.key === 'Escape') setNewsModal(null); }} style={{position:'fixed',inset:0,zIndex:200,background:'rgba(28,27,34,.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'center',justifyContent:'center',padding:'20px'}}>
+        // Closes only on a press that starts AND ends on the backdrop: selecting text and releasing outside keeps it open (17-12-2026).
+        <div onMouseDown={e => { newsDown.current = e.target === e.currentTarget; }} onClick={e => { if (e.target === e.currentTarget && newsDown.current) { newsDown.current = false; setNewsModal(null); } }} onKeyDown={e => { if (e.key === 'Escape') setNewsModal(null); }} style={{position:'fixed',inset:0,zIndex:200,background:'rgba(28,27,34,.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'center',justifyContent:'center',padding:'20px'}}>
           <div role="dialog" aria-modal="true" aria-labelledby="hf-news-title" onClick={e=>e.stopPropagation()} style={{background:'#fff',borderRadius:'24px',width:'100%',maxWidth:'660px',maxHeight:'82vh',display:'flex',flexDirection:'column',boxShadow:'0 30px 80px rgba(28,27,34,.3)'}}>
             <div style={{padding:'22px 26px',borderBottom:'1px solid rgba(28,27,34,.08)',display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'16px',flexShrink:0}}>
               <div>
