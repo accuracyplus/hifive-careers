@@ -542,6 +542,18 @@ function CareersPage() {
       setNewsItems((d.posts || []).filter(p => when(p.date) >= cutoff));
     }).catch(() => {});
   }, []);
+  const [lifePhotos, setLifePhotos] = useState([]);
+  const [lifeOf, setLifeOf] = useState('');
+  useEffect(() => {
+    if (JOB_SLUG) return;
+    fetch(`${WORKER}/life-photos`).then(r => r.ok ? r.json() : {}).then(d => setLifePhotos((d.photos || []).filter(p => p && p.id).map(p => ({
+      ...p,
+      business: normEntity(p.business)
+    })))).catch(() => {});
+  }, []);
+  const lifePlaces = [...new Set(lifePhotos.map(p => p.business).filter(Boolean))];
+  const lifeNow = lifePhotos.filter(p => !lifeOf || p.business === lifeOf);
+  const lifeWide = lifeNow.length % 3 === 2 ? 2 : lifeNow.length % 3 === 1 ? 4 : 0;
   useEffect(() => {
     try {
       if (!sessionStorage.getItem('hf-visit')) {
@@ -2961,7 +2973,61 @@ function CareersPage() {
       color: '#6b6670',
       lineHeight: '1.55'
     }
-  }, card.desc))))), React.createElement("section", {
+  }, card.desc))))), lifePhotos.length > 0 && React.createElement("section", {
+    id: "life",
+    className: "hf-life",
+    "aria-labelledby": "life-h"
+  }, React.createElement("div", {
+    style: {
+      textAlign: 'center',
+      marginBottom: '22px'
+    }
+  }, React.createElement("h2", {
+    id: "life-h",
+    style: {
+      fontFamily: "'Playfair Display',serif",
+      fontSize: 'clamp(1.625rem,3.6vw,2.5rem)',
+      fontWeight: '600',
+      letterSpacing: '-.02em',
+      color: '#23202b'
+    }
+  }, t('Life at HiFive', 'الحياة في هايفايف')), React.createElement("p", {
+    style: {
+      marginTop: '8px',
+      fontSize: '0.9062rem',
+      color: '#6b6670'
+    }
+  }, t('Our people, at work and together', 'فريقنا، في العمل ومعاً'))), lifePlaces.length > 1 && React.createElement("div", {
+    className: "hf-life__pick",
+    role: "group",
+    "aria-label": t('Show photos of', 'عرض صور')
+  }, ['', ...lifePlaces].map(b => React.createElement("button", {
+    key: b || 'all',
+    type: "button",
+    "aria-pressed": lifeOf === b,
+    onClick: () => setLifeOf(b)
+  }, b || t('All', 'الكل')))), React.createElement("div", {
+    className: `hf-life__grid${lifeNow.length === 1 ? ' is-one' : ''}`,
+    key: lifeOf,
+    tabIndex: 0,
+    role: "group",
+    "aria-label": t('Photos', 'الصور')
+  }, lifeNow.map((p, i) => React.createElement("figure", {
+    key: p.id,
+    className: i < lifeWide ? 'is-wide' : ''
+  }, React.createElement("img", {
+    src: `${WORKER}/life-photo/${encodeURIComponent(p.id)}`,
+    alt: p.caption || p.business,
+    loading: "lazy",
+    decoding: "async",
+    width: "1200",
+    height: "800",
+    onError: () => setLifePhotos(l => l.filter(x => x.id !== p.id))
+  }), React.createElement("figcaption", null, p.caption && React.createElement("b", {
+    dir: "auto"
+  }, p.caption), React.createElement("span", null, p.business))))), lifeNow.length > 1 && React.createElement("p", {
+    className: "hf-life__more"
+  }, t(`${lifeNow.length} photos · swipe for more`, `${lifeNow.length} صور · اسحب للمزيد`))), React.createElement("section", {
     id: "cvdrop",
     style: {
       maxWidth: '820px',

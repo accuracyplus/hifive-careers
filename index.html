@@ -115,6 +115,29 @@
     .hf-icon-btn{cursor:pointer}
     .hf-icon-btn:hover{background:rgba(214,32,74,.10)!important;color:#b4123a!important;transform:scale(1.1)}
     .hf-apply-btn:hover{transform:translateY(-1px)!important}
+    .hf-life{max-width:1240px;margin:0 auto;padding:clamp(30px,4vw,56px) clamp(16px,4vw,48px)}
+    .hf-life__pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px}
+    .hf-life__pick button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid rgba(110,11,42,.25);background:rgba(255,255,255,.7);color:#23202b;font:600 .875rem Inter,sans-serif;white-space:nowrap;cursor:pointer}
+    .hf-life__pick button[aria-pressed=true]{background:#b4123a;border-color:#b4123a;color:#fff}
+    .hf-life__grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+    .hf-life__grid figure{grid-column:span 2;margin:0;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 34px rgba(110,11,42,.09)}
+    .hf-life__grid figure.is-wide{grid-column:span 3}
+    .hf-life__grid.is-one figure{grid-column:2 / span 4}
+    .hf-life__grid img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+    .hf-life__grid figcaption{padding:14px 18px 16px}
+    .hf-life__grid b{display:block;font-weight:600;font-size:.9375rem;color:#23202b;overflow-wrap:anywhere}
+    .hf-life__grid figcaption span{display:block;margin-top:3px;font-size:.8125rem;color:#6b6670}
+    [dir=rtl] .hf-life__grid figcaption b{text-align:right}
+    .hf-life__more{display:none}
+    @media (max-width:699px){
+      .hf-life__pick,.hf-life__grid{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * clamp(16px,4vw,48px));padding-inline:clamp(16px,4vw,48px)}
+      .hf-life__pick::-webkit-scrollbar,.hf-life__grid::-webkit-scrollbar{display:none}
+      .hf-life__pick button{flex:none}
+      .hf-life__grid{display:flex;gap:12px;padding-bottom:20px;scroll-snap-type:x mandatory;scroll-padding-inline:clamp(16px,4vw,48px)}
+      .hf-life__grid figure{flex:0 0 84%;scroll-snap-align:start}
+      .hf-life__grid.is-one figure{flex-basis:100%}
+      .hf-life__more{display:block;margin:0;text-align:center;font-size:.8125rem;color:#6b6670}
+    }
     .hf-why-card:hover{transform:translateY(-4px)!important;box-shadow:0 22px 50px rgba(110,11,42,.16)!important}
     .hf-track-btn:hover{transform:translateY(-1px)!important}
     .hf-bulk-zone:hover{border-color:#b4123a!important;background:rgba(255,255,255,.72)!important}
@@ -280,6 +303,6 @@ html[lang="ar"] p,html[lang="ar"] .hf-meta{unicode-bidi:plaintext}
 <script src="/icons.js?v=19e3dfe31f"></script>
 
 <script src="/job-link.js"></script>
-<script src="/app.js?v=5b8b5fe9da"></script>
+<script src="/app.js?v=75b0ecfeed"></script>
 </body>
 </html>

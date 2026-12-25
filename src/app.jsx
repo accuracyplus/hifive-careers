@@ -451,6 +451,20 @@ function CareersPage() {
       .catch(() => {});
   }, []);
 
+  // "Life at HiFive" (DT-207, 25-12-2026): the photos HR has switched on in the portal. None, or no answer: no section.
+  const [lifePhotos, setLifePhotos] = useState([]);
+  const [lifeOf, setLifeOf] = useState('');
+  useEffect(() => {
+    if (JOB_SLUG) return;
+    fetch(`${WORKER}/life-photos`).then(r => r.ok ? r.json() : {})
+      .then(d => setLifePhotos((d.photos || []).filter(p => p && p.id).map(p => ({ ...p, business: normEntity(p.business) }))))
+      .catch(() => {});
+  }, []);
+  const lifePlaces = [...new Set(lifePhotos.map(p => p.business).filter(Boolean))];
+  const lifeNow = lifePhotos.filter(p => !lifeOf || p.business === lifeOf);
+  // Whole rows whatever the number: threes; two wide ones first when two are left over, four when one is.
+  const lifeWide = lifeNow.length % 3 === 2 ? 2 : lifeNow.length % 3 === 1 ? 4 : 0;
+
   // One visit per browser session, counted by the recruitment portal for its
   // careers-site figures (no cookie; the worker keeps only a daily hash).
   useEffect(() => {
@@ -1364,6 +1378,33 @@ function CareersPage() {
             ))}
           </div>
         </section>
+
+        {/* LIFE AT HIFIVE */}
+        {lifePhotos.length > 0 && (
+          <section id="life" className="hf-life" aria-labelledby="life-h">
+            <div style={{textAlign:'center',marginBottom:'22px'}}>
+              <h2 id="life-h" style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(1.625rem,3.6vw,2.5rem)',fontWeight:'600',letterSpacing:'-.02em',color:'#23202b'}}>{t('Life at HiFive','الحياة في هايفايف')}</h2>
+              <p style={{marginTop:'8px',fontSize:'0.9062rem',color:'#6b6670'}}>{t('Our people, at work and together','فريقنا، في العمل ومعاً')}</p>
+            </div>
+            {lifePlaces.length > 1 && (
+              <div className="hf-life__pick" role="group" aria-label={t('Show photos of','عرض صور')}>
+                {['', ...lifePlaces].map(b => (
+                  <button key={b || 'all'} type="button" aria-pressed={lifeOf === b} onClick={() => setLifeOf(b)}>{b || t('All','الكل')}</button>
+                ))}
+              </div>
+            )}
+            <div className={`hf-life__grid${lifeNow.length === 1 ? ' is-one' : ''}`} key={lifeOf} tabIndex={0} role="group" aria-label={t('Photos','الصور')}>
+              {lifeNow.map((p, i) => (
+                <figure key={p.id} className={i < lifeWide ? 'is-wide' : ''}>
+                  <img src={`${WORKER}/life-photo/${encodeURIComponent(p.id)}`} alt={p.caption || p.business} loading="lazy" decoding="async" width="1200" height="800"
+                    onError={() => setLifePhotos(l => l.filter(x => x.id !== p.id))} />
+                  <figcaption>{p.caption && <b dir="auto">{p.caption}</b>}<span>{p.business}</span></figcaption>
+                </figure>
+              ))}
+            </div>
+            {lifeNow.length > 1 && <p className="hf-life__more">{t(`${lifeNow.length} photos · swipe for more`,`${lifeNow.length} صور · اسحب للمزيد`)}</p>}
+          </section>
+        )}
 
         {/* CV DROP */}
         <section id="cvdrop" style={{maxWidth:'820px',margin:'0 auto',padding:'clamp(30px,4vw,56px) clamp(16px,4vw,48px)'}}>
