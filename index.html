@@ -128,7 +128,20 @@
     .hf-life__grid b{display:block;font-weight:600;font-size:.9375rem;color:#23202b;overflow-wrap:anywhere}
     .hf-life__grid figcaption span{display:block;margin-top:3px;font-size:.8125rem;color:#6b6670}
     [dir=rtl] .hf-life__grid figcaption b{text-align:right}
-    .hf-life__more{display:none}
+    .hf-fan{margin-inline:calc(50% - 50vw);overflow:hidden;overflow:clip;padding:6px 0 max(0px,calc(var(--cw)*.5 - 100px))}
+    .hf-fan__stage{position:relative;height:calc(var(--cw)*1.31 + 30px);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}
+    .hf-fan__stage:active{cursor:grabbing}
+    .hf-fan__card{position:absolute;top:8px;left:50%;width:var(--cw);aspect-ratio:3/2;margin-left:calc(var(--cw)/-2);transform-origin:50% calc(var(--cw)*5);border-radius:22px;overflow:hidden;background:#efe7e2;border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 34px rgba(110,11,42,.14)}
+    .hf-fan__card img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+    .hf-fan__stage:focus-visible .hf-fan__card:not([aria-hidden]){outline:3px solid #b4123a;outline-offset:3px}
+    .hf-fan__row{position:relative;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(560px,100% - 32px);min-height:64px;margin:calc(var(--cw)*-.5) auto 0}
+    .hf-fan__b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid rgba(110,11,42,.25);background:#fff;color:#23202b;cursor:pointer}
+    .hf-fan__b.is-next{background:#b4123a;border-color:#b4123a;color:#fff}
+    .hf-fan__words{min-width:0;text-align:center}
+    .hf-fan__words b{display:block;font:600 1.25rem/1.3 'Playfair Display',serif;color:#23202b;overflow-wrap:anywhere}
+    .hf-fan__words span{display:block;margin-top:3px;font-size:.875rem;color:#6b6670}
+    .hf-fan__foot{position:relative;z-index:30;display:flex;align-items:center;justify-content:center;gap:12px;font-size:.8125rem;color:#6b6670}
+    .hf-fan__foot button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;background:none;color:#8f1031;font:600 .8125rem Inter,sans-serif;cursor:pointer}
     @media (max-width:699px){
       .hf-life__pick,.hf-life__grid{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * clamp(16px,4vw,48px));padding-inline:clamp(16px,4vw,48px)}
       .hf-life__pick::-webkit-scrollbar,.hf-life__grid::-webkit-scrollbar{display:none}
@@ -136,7 +149,6 @@
       .hf-life__grid{display:flex;gap:12px;padding-bottom:20px;scroll-snap-type:x mandatory;scroll-padding-inline:clamp(16px,4vw,48px)}
       .hf-life__grid figure{flex:0 0 84%;scroll-snap-align:start}
       .hf-life__grid.is-one figure{flex-basis:100%}
-      .hf-life__more{display:block;margin:0;text-align:center;font-size:.8125rem;color:#6b6670}
     }
     .hf-why-card:hover{transform:translateY(-4px)!important;box-shadow:0 22px 50px rgba(110,11,42,.16)!important}
     .hf-track-btn:hover{transform:translateY(-1px)!important}
@@ -300,9 +312,9 @@ html[lang="ar"] p,html[lang="ar"] .hf-meta{unicode-bidi:plaintext}
 
 <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
-<script src="/icons.js?v=19e3dfe31f"></script>
+<script src="/icons.js?v=5f4b4054fc"></script>
 
 <script src="/job-link.js"></script>
-<script src="/app.js?v=75b0ecfeed"></script>
+<script src="/app.js?v=5463883d7b"></script>
 </body>
 </html>

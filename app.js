@@ -277,6 +277,228 @@ const errProps = (id, err, hasHint) => ({
   'aria-describedby': err ? id + '-err' : hasHint ? id + '-hint' : undefined
 });
 const NATIONALITIES = ['Emirati', 'Indian', 'Pakistani', 'Bangladeshi', 'Sri Lankan', 'Nepali', 'Filipino', 'Indonesian', 'Egyptian', 'Jordanian', 'Syrian', 'Lebanese', 'Palestinian', 'Sudanese', 'Moroccan', 'Tunisian', 'Yemeni', 'Omani', 'Saudi', 'Iraqi', 'Iranian', 'Afghan', 'Ethiopian', 'Kenyan', 'Ugandan', 'Nigerian', 'Ghanaian', 'South African', 'Chinese', 'Russian', 'Ukrainian', 'Uzbek', 'Kazakh', 'British', 'American', 'Canadian', 'Australian', 'French', 'German', 'Italian', 'Spanish', 'Romanian', 'Turkish'];
+const FAN_TURN = 12,
+  FAN_REACH = 5;
+const fanDist = (i, pos, n) => {
+  let d = ((i - pos) % n + n) % n;
+  if (d > n / 2) d -= n;
+  return d;
+};
+function LifeFan(_ref3) {
+  let {
+    photos,
+    t,
+    rtl,
+    onGone
+  } = _ref3;
+  const n = photos.length,
+    way = rtl ? -1 : 1;
+  const calm = useMemo(() => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), []);
+  const stage = useRef(null),
+    pos = useRef(0),
+    target = useRef(0),
+    frame = useRef(0),
+    drag = useRef(null);
+  const [cw, setCw] = useState(300);
+  const [active, setActive] = useState(0);
+  const [stopped, setStopped] = useState(calm);
+  const [hold, setHold] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const [near, setNear] = useState(false);
+  const now = active % n;
+  const place = useCallback(() => {
+    const full = Math.min(2, n / 2 - 0.5);
+    [...(stage.current ? stage.current.children : [])].forEach((el, i) => {
+      const d = fanDist(i, pos.current, n),
+        a = Math.abs(d),
+        o = a <= full ? 1 : Math.max(0, 1 - (a - full) * 2);
+      el.style.transform = `rotate(${d * FAN_TURN * way}deg)`;
+      el.style.opacity = o;
+      el.style.visibility = o ? 'visible' : 'hidden';
+      el.style.zIndex = Math.round(20 - a * 4);
+    });
+    setActive((Math.round(pos.current) % n + n) % n);
+  }, [n, way]);
+  const goTo = useCallback(to => {
+    target.current = to;
+    cancelAnimationFrame(frame.current);
+    const from = pos.current,
+      start = performance.now(),
+      ms = calm ? 0 : 800;
+    const run = at => {
+      const k = ms ? Math.min(1, Math.max(0, (at - start) / ms)) : 1,
+        e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      pos.current = from + (to - from) * e;
+      place();
+      if (k < 1) frame.current = requestAnimationFrame(run);
+    };
+    run(start);
+  }, [place, calm]);
+  useEffect(() => {
+    const fit = () => {
+      const w = stage.current ? stage.current.clientWidth : 0;
+      if (w) setCw(Math.round(w < 700 ? Math.min(w * 0.74, 420) : Math.min(w * 0.3, 460)));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      cancelAnimationFrame(frame.current);
+    };
+  }, []);
+  useEffect(() => {
+    pos.current = target.current = Math.round(pos.current);
+    place();
+  }, [place]);
+  useEffect(() => {
+    if (!window.IntersectionObserver) {
+      setNear(true);
+      setSeen(true);
+      return;
+    }
+    const a = new IntersectionObserver(l => {
+      if (l[l.length - 1].isIntersecting) {
+        setNear(true);
+        a.disconnect();
+      }
+    }, {
+      rootMargin: '600px 0px'
+    });
+    const b = new IntersectionObserver(l => setSeen(l[l.length - 1].isIntersecting), {
+      threshold: 0.4
+    });
+    a.observe(stage.current);
+    b.observe(stage.current);
+    return () => {
+      a.disconnect();
+      b.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    if (stopped || hold || !seen) return;
+    const id = setTimeout(() => goTo(target.current + 1), 4000);
+    return () => clearTimeout(id);
+  }, [active, stopped, hold, seen, goTo]);
+  const down = e => {
+    if (e.button) return;
+    cancelAnimationFrame(frame.current);
+    setHold(true);
+    drag.current = {
+      x: e.clientX,
+      p: pos.current,
+      moved: false
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = e => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = (e.clientX - d.x) * way;
+    if (Math.abs(dx) > 4) d.moved = true;
+    pos.current = d.p - dx / (cw * FAN_REACH * Math.sin(FAN_TURN * Math.PI / 180));
+    place();
+  };
+  const up = e => {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    if (e.pointerType !== 'mouse') setHold(false);
+    const dx = (e.clientX - d.x) * way;
+    if (d.moved) {
+      let to = Math.round(pos.current);
+      if (to === Math.round(d.p) && Math.abs(dx) > 30) to += dx < 0 ? 1 : -1;
+      goTo(to);
+      return;
+    }
+    const hit = e.type === 'pointerup' && document.elementsFromPoint(e.clientX, e.clientY).find(x => x.dataset && x.dataset.fan !== undefined);
+    goTo(hit ? target.current + Math.round(fanDist(Number(hit.dataset.fan), target.current, n)) : target.current);
+  };
+  const key = e => {
+    const k = e.key === 'ArrowRight' ? way : e.key === 'ArrowLeft' ? -way : 0;
+    if (k) {
+      e.preventDefault();
+      goTo(target.current + k);
+    }
+  };
+  const p = photos[now] || photos[0];
+  return React.createElement("div", {
+    className: "hf-fan",
+    role: "group",
+    "aria-roledescription": t('carousel', 'معرض'),
+    "aria-label": t('Photos', 'الصور'),
+    style: {
+      '--cw': `${cw}px`
+    },
+    onFocus: e => {
+      let kb = true;
+      try {
+        kb = e.target.matches(':focus-visible');
+      } catch {}
+      if (kb) setHold(true);
+    },
+    onBlur: () => setHold(false)
+  }, React.createElement("div", {
+    className: "hf-fan__stage",
+    ref: stage,
+    tabIndex: 0,
+    role: "group",
+    "aria-label": t('Photos, use the arrow keys', 'الصور، استخدم مفاتيح الأسهم'),
+    onKeyDown: key,
+    onPointerEnter: e => e.pointerType === 'mouse' && setHold(true),
+    onPointerLeave: () => setHold(false),
+    onPointerDown: down,
+    onPointerMove: move,
+    onPointerUp: up,
+    onPointerCancel: up
+  }, photos.map((x, i) => React.createElement("div", {
+    key: x.id,
+    className: "hf-fan__card",
+    "data-fan": i,
+    "aria-hidden": i === now ? undefined : 'true'
+  }, near && React.createElement("img", {
+    src: `${WORKER}/life-photo/${encodeURIComponent(x.id)}`,
+    alt: x.caption || x.business,
+    draggable: false,
+    decoding: "async",
+    width: "1200",
+    height: "800",
+    onError: () => onGone(x.id)
+  })))), React.createElement("div", {
+    className: "hf-fan__row"
+  }, React.createElement("button", {
+    type: "button",
+    className: "hf-fan__b",
+    "aria-label": t('Previous photo', 'الصورة السابقة'),
+    onClick: () => goTo(target.current - 1)
+  }, React.createElement(Ic, {
+    n: rtl ? 'ArrowRight' : 'ArrowLeft',
+    size: 18
+  })), React.createElement("div", {
+    className: "hf-fan__words",
+    "aria-live": stopped ? 'polite' : 'off'
+  }, p.caption && React.createElement("b", {
+    dir: "auto"
+  }, p.caption), React.createElement("span", null, p.business)), React.createElement("button", {
+    type: "button",
+    className: "hf-fan__b is-next",
+    "aria-label": t('Next photo', 'الصورة التالية'),
+    onClick: () => goTo(target.current + 1)
+  }, React.createElement(Ic, {
+    n: rtl ? 'ArrowLeft' : 'ArrowRight',
+    size: 18
+  }))), React.createElement("div", {
+    className: "hf-fan__foot"
+  }, React.createElement("span", null, t(`${now + 1} of ${n}`, `${now + 1} من ${n}`)), !calm && React.createElement("button", {
+    type: "button",
+    onClick: () => {
+      setHold(false);
+      setStopped(s => !s);
+    }
+  }, React.createElement(Ic, {
+    n: stopped ? 'Play' : 'Pause',
+    size: 14
+  }), stopped ? t('Play', 'تشغيل') : t('Pause', 'إيقاف'))));
+}
 function CareersPage() {
   const [lang, setLang] = useState(() => new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en');
   const [positions, setPositions] = useState([]);
@@ -553,7 +775,6 @@ function CareersPage() {
   }, []);
   const lifePlaces = [...new Set(lifePhotos.map(p => p.business).filter(Boolean))];
   const lifeNow = lifePhotos.filter(p => !lifeOf || p.business === lifeOf);
-  const lifeWide = lifeNow.length % 3 === 2 ? 2 : lifeNow.length % 3 === 1 ? 4 : 0;
   useEffect(() => {
     try {
       if (!sessionStorage.getItem('hf-visit')) {
@@ -1687,8 +1908,8 @@ function CareersPage() {
     className: "jp-h2"
   }, t('Other open positions', 'وظائف أخرى متاحة')), React.createElement("div", {
     className: "jp-more"
-  }, positions.filter(p => p.slug && p.slug !== JOB_SLUG).map(p => [job && p.entity === job.entity ? 0 : 1, posVM(p)]).filter(x => x[1].isOpen).sort((a, b) => a[0] - b[0]).slice(0, 6).map(_ref3 => {
-    let [, vm] = _ref3;
+  }, positions.filter(p => p.slug && p.slug !== JOB_SLUG).map(p => [job && p.entity === job.entity ? 0 : 1, posVM(p)]).filter(x => x[1].isOpen).sort((a, b) => a[0] - b[0]).slice(0, 6).map(_ref4 => {
+    let [, vm] = _ref4;
     return React.createElement("a", {
       key: vm.slug,
       href: vm.href
@@ -1932,8 +2153,8 @@ function CareersPage() {
   }))), menuOpen && !JOB_SLUG && React.createElement("div", {
     id: "hf-menu",
     className: "hf-menu-panel"
-  }, [['positions', L.navPositions], ['about', t('About', 'من نحن')], ...(newsItems.length ? [['blog', t('News & insights', 'أخبار ورؤى')]] : []), ['tracker', L.navTrack]].map(_ref4 => {
-    let [id, label] = _ref4;
+  }, [['positions', L.navPositions], ['about', t('About', 'من نحن')], ...(newsItems.length ? [['blog', t('News & insights', 'أخبار ورؤى')]] : []), ['tracker', L.navTrack]].map(_ref5 => {
+    let [id, label] = _ref5;
     return React.createElement("button", {
       key: id,
       type: "button",
@@ -2865,8 +3086,8 @@ function CareersPage() {
       gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))',
       gap: '14px'
     }
-  }, [['Innovation', 'ابتكار', 'We champion forward-thinking ideas, adopting advanced technology and sustainable practices to transform healthcare.', 'نتبنى الأفكار المتطورة وأحدث التقنيات والممارسات المستدامة.'], ['Integrity', 'نزاهة', 'Our commitment to ethical practices and transparency builds trust with our stakeholders and community.', 'التزامنا بالممارسات الأخلاقية والشفافية يبني الثقة مع المجتمع.'], ['Excellence', 'تميز', 'We strive to provide the highest standards of quality, driven by continual improvement and patient-focused outcomes.', 'نسعى لأعلى معايير الجودة مدفوعين بالتحسين المستمر.'], ['Sustainability', 'استدامة', 'We prioritize eco-friendly solutions across all our ventures, balancing progress with environmental responsibility.', 'نولي الأولوية للحلول الصديقة للبيئة في جميع مشاريعنا.'], ['Collaboration', 'تعاون', 'By fostering strong partnerships within and beyond healthcare, we build integrated solutions that create lasting positive impact.', 'نبني شراكات قوية لحلول متكاملة ذات أثر إيجابي دائم.']].map((_ref5, i) => {
-    let [en, ar, desc_en, desc_ar] = _ref5;
+  }, [['Innovation', 'ابتكار', 'We champion forward-thinking ideas, adopting advanced technology and sustainable practices to transform healthcare.', 'نتبنى الأفكار المتطورة وأحدث التقنيات والممارسات المستدامة.'], ['Integrity', 'نزاهة', 'Our commitment to ethical practices and transparency builds trust with our stakeholders and community.', 'التزامنا بالممارسات الأخلاقية والشفافية يبني الثقة مع المجتمع.'], ['Excellence', 'تميز', 'We strive to provide the highest standards of quality, driven by continual improvement and patient-focused outcomes.', 'نسعى لأعلى معايير الجودة مدفوعين بالتحسين المستمر.'], ['Sustainability', 'استدامة', 'We prioritize eco-friendly solutions across all our ventures, balancing progress with environmental responsibility.', 'نولي الأولوية للحلول الصديقة للبيئة في جميع مشاريعنا.'], ['Collaboration', 'تعاون', 'By fostering strong partnerships within and beyond healthcare, we build integrated solutions that create lasting positive impact.', 'نبني شراكات قوية لحلول متكاملة ذات أثر إيجابي دائم.']].map((_ref6, i) => {
+    let [en, ar, desc_en, desc_ar] = _ref6;
     return React.createElement("div", {
       key: i
     }, React.createElement("div", {
@@ -3006,15 +3227,21 @@ function CareersPage() {
     type: "button",
     "aria-pressed": lifeOf === b,
     onClick: () => setLifeOf(b)
-  }, b || t('All', 'الكل')))), React.createElement("div", {
+  }, b || t('All', 'الكل')))), lifeNow.length > 2 ? React.createElement(LifeFan, {
+    key: lifeOf,
+    photos: lifeNow,
+    t: t,
+    rtl: ar,
+    onGone: id => setLifePhotos(l => l.filter(x => x.id !== id))
+  }) : React.createElement("div", {
     className: `hf-life__grid${lifeNow.length === 1 ? ' is-one' : ''}`,
     key: lifeOf,
     tabIndex: 0,
     role: "group",
     "aria-label": t('Photos', 'الصور')
-  }, lifeNow.map((p, i) => React.createElement("figure", {
+  }, lifeNow.map(p => React.createElement("figure", {
     key: p.id,
-    className: i < lifeWide ? 'is-wide' : ''
+    className: "is-wide"
   }, React.createElement("img", {
     src: `${WORKER}/life-photo/${encodeURIComponent(p.id)}`,
     alt: p.caption || p.business,
@@ -3025,9 +3252,7 @@ function CareersPage() {
     onError: () => setLifePhotos(l => l.filter(x => x.id !== p.id))
   }), React.createElement("figcaption", null, p.caption && React.createElement("b", {
     dir: "auto"
-  }, p.caption), React.createElement("span", null, p.business))))), lifeNow.length > 1 && React.createElement("p", {
-    className: "hf-life__more"
-  }, t(`${lifeNow.length} photos · swipe for more`, `${lifeNow.length} صور · اسحب للمزيد`))), React.createElement("section", {
+  }, p.caption), React.createElement("span", null, p.business)))))), React.createElement("section", {
     id: "cvdrop",
     style: {
       maxWidth: '820px',
@@ -3967,8 +4192,8 @@ function CareersPage() {
     "aria-hidden": "true"
   }, "\xB7")), React.createElement("ul", {
     className: "cr-legal__links"
-  }, [['applicants', t('Privacy notice', 'إشعار الخصوصية')], ['disclaimer', t('Disclaimer', 'إخلاء المسؤولية')], ['copyright', t('Copyright', 'حقوق النشر')]].map((_ref6, i, all) => {
-    let [k, l] = _ref6;
+  }, [['applicants', t('Privacy notice', 'إشعار الخصوصية')], ['disclaimer', t('Disclaimer', 'إخلاء المسؤولية')], ['copyright', t('Copyright', 'حقوق النشر')]].map((_ref7, i, all) => {
+    let [k, l] = _ref7;
     return React.createElement("li", {
       key: k,
       className: "cr-legal__item"

@@ -187,6 +187,101 @@ const NATIONALITIES = ['Emirati','Indian','Pakistani','Bangladeshi','Sri Lankan'
 // No built-in sample jobs, ever (Sinu, 5 Dec 2026: "Fix the four careers faults"):
 // an empty list says so calmly, and a list that cannot be reached says that.
 
+// "Life at HiFive" as a fan of photos (Sinu, 26-12-2026). Turned round a point far below, so the middle photo stands
+// straight and the others lean away. The photos are 3:2 and shown whole. Each frame moves the cards directly, not React.
+const FAN_TURN = 12, FAN_REACH = 5;
+const fanDist = (i, pos, n) => { let d = (((i - pos) % n) + n) % n; if (d > n / 2) d -= n; return d; };
+function LifeFan({ photos, t, rtl, onGone }) {
+  const n = photos.length, way = rtl ? -1 : 1;
+  const calm = useMemo(() => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), []);
+  const stage = useRef(null), pos = useRef(0), target = useRef(0), frame = useRef(0), drag = useRef(null);
+  const [cw, setCw] = useState(300);
+  const [active, setActive] = useState(0);
+  const [stopped, setStopped] = useState(calm);
+  const [hold, setHold] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const [near, setNear] = useState(false);
+  const now = active % n;
+  const place = useCallback(() => {
+    const full = Math.min(2, n / 2 - 0.5);
+    [...(stage.current ? stage.current.children : [])].forEach((el, i) => {
+      const d = fanDist(i, pos.current, n), a = Math.abs(d), o = a <= full ? 1 : Math.max(0, 1 - (a - full) * 2);
+      el.style.transform = `rotate(${d * FAN_TURN * way}deg)`;
+      el.style.opacity = o; el.style.visibility = o ? 'visible' : 'hidden';
+      el.style.zIndex = Math.round(20 - a * 4);
+    });
+    setActive(((Math.round(pos.current) % n) + n) % n);
+  }, [n, way]);
+  const goTo = useCallback((to) => {
+    target.current = to; cancelAnimationFrame(frame.current);
+    const from = pos.current, start = performance.now(), ms = calm ? 0 : 800;
+    const run = (at) => {
+      const k = ms ? Math.min(1, Math.max(0, (at - start) / ms)) : 1, e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      pos.current = from + (to - from) * e; place();
+      if (k < 1) frame.current = requestAnimationFrame(run);
+    };
+    run(start);
+  }, [place, calm]);
+  useEffect(() => {
+    const fit = () => { const w = stage.current ? stage.current.clientWidth : 0; if (w) setCw(Math.round(w < 700 ? Math.min(w * 0.74, 420) : Math.min(w * 0.3, 460))); };
+    fit(); window.addEventListener('resize', fit);
+    return () => { window.removeEventListener('resize', fit); cancelAnimationFrame(frame.current); };
+  }, []);
+  useEffect(() => { pos.current = target.current = Math.round(pos.current); place(); }, [place]);
+  // Photos are asked for as the section comes near; it moves by itself only while it can be seen.
+  useEffect(() => {
+    if (!window.IntersectionObserver) { setNear(true); setSeen(true); return; }
+    const a = new IntersectionObserver(l => { if (l[l.length - 1].isIntersecting) { setNear(true); a.disconnect(); } }, { rootMargin: '600px 0px' });
+    const b = new IntersectionObserver(l => setSeen(l[l.length - 1].isIntersecting), { threshold: 0.4 });
+    a.observe(stage.current); b.observe(stage.current);
+    return () => { a.disconnect(); b.disconnect(); };
+  }, []);
+  useEffect(() => {
+    if (stopped || hold || !seen) return;
+    const id = setTimeout(() => goTo(target.current + 1), 4000);
+    return () => clearTimeout(id);
+  }, [active, stopped, hold, seen, goTo]);
+  const down = (e) => { if (e.button) return; cancelAnimationFrame(frame.current); setHold(true); drag.current = { x: e.clientX, p: pos.current, moved: false }; e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = (e) => {
+    const d = drag.current; if (!d) return;
+    const dx = (e.clientX - d.x) * way; if (Math.abs(dx) > 4) d.moved = true;
+    pos.current = d.p - dx / (cw * FAN_REACH * Math.sin(FAN_TURN * Math.PI / 180)); place();
+  };
+  const up = (e) => {
+    const d = drag.current; if (!d) return; drag.current = null;
+    if (e.pointerType !== 'mouse') setHold(false);
+    const dx = (e.clientX - d.x) * way;
+    if (d.moved) { let to = Math.round(pos.current); if (to === Math.round(d.p) && Math.abs(dx) > 30) to += dx < 0 ? 1 : -1; goTo(to); return; }
+    const hit = e.type === 'pointerup' && document.elementsFromPoint(e.clientX, e.clientY).find(x => x.dataset && x.dataset.fan !== undefined);
+    goTo(hit ? target.current + Math.round(fanDist(Number(hit.dataset.fan), target.current, n)) : target.current);
+  };
+  const key = (e) => { const k = e.key === 'ArrowRight' ? way : e.key === 'ArrowLeft' ? -way : 0; if (k) { e.preventDefault(); goTo(target.current + k); } };
+  const p = photos[now] || photos[0];
+  return (
+    <div className="hf-fan" role="group" aria-roledescription={t('carousel','معرض')} aria-label={t('Photos','الصور')} style={{ '--cw': `${cw}px` }}
+      onFocus={e => { let kb = true; try { kb = e.target.matches(':focus-visible'); } catch { /* old browser */ } if (kb) setHold(true); }} onBlur={() => setHold(false)}>
+      <div className="hf-fan__stage" ref={stage} tabIndex={0} role="group" aria-label={t('Photos, use the arrow keys','الصور، استخدم مفاتيح الأسهم')} onKeyDown={key}
+        onPointerEnter={e => e.pointerType === 'mouse' && setHold(true)} onPointerLeave={() => setHold(false)}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        {photos.map((x, i) => (
+          <div key={x.id} className="hf-fan__card" data-fan={i} aria-hidden={i === now ? undefined : 'true'}>
+            {near && <img src={`${WORKER}/life-photo/${encodeURIComponent(x.id)}`} alt={x.caption || x.business} draggable={false} decoding="async" width="1200" height="800" onError={() => onGone(x.id)} />}
+          </div>
+        ))}
+      </div>
+      <div className="hf-fan__row">
+        <button type="button" className="hf-fan__b" aria-label={t('Previous photo','الصورة السابقة')} onClick={() => goTo(target.current - 1)}><Ic n={rtl ? 'ArrowRight' : 'ArrowLeft'} size={18} /></button>
+        <div className="hf-fan__words" aria-live={stopped ? 'polite' : 'off'}>
+          {p.caption && <b dir="auto">{p.caption}</b>}<span>{p.business}</span>
+        </div>
+        <button type="button" className="hf-fan__b is-next" aria-label={t('Next photo','الصورة التالية')} onClick={() => goTo(target.current + 1)}><Ic n={rtl ? 'ArrowLeft' : 'ArrowRight'} size={18} /></button>
+      </div>
+      <div className="hf-fan__foot"><span>{t(`${now + 1} of ${n}`,`${now + 1} من ${n}`)}</span>
+        {!calm && <button type="button" onClick={() => { setHold(false); setStopped(s => !s); }}><Ic n={stopped ? 'Play' : 'Pause'} size={14} />{stopped ? t('Play','تشغيل') : t('Pause','إيقاف')}</button>}</div>
+    </div>
+  );
+}
+
 function CareersPage() {
   const [lang, setLang] = useState(() => new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en');
   const [positions, setPositions] = useState([]);
@@ -462,8 +557,6 @@ function CareersPage() {
   }, []);
   const lifePlaces = [...new Set(lifePhotos.map(p => p.business).filter(Boolean))];
   const lifeNow = lifePhotos.filter(p => !lifeOf || p.business === lifeOf);
-  // Whole rows whatever the number: threes; two wide ones first when two are left over, four when one is.
-  const lifeWide = lifeNow.length % 3 === 2 ? 2 : lifeNow.length % 3 === 1 ? 4 : 0;
 
   // One visit per browser session, counted by the recruitment portal for its
   // careers-site figures (no cookie; the worker keeps only a daily hash).
@@ -1393,16 +1486,19 @@ function CareersPage() {
                 ))}
               </div>
             )}
-            <div className={`hf-life__grid${lifeNow.length === 1 ? ' is-one' : ''}`} key={lifeOf} tabIndex={0} role="group" aria-label={t('Photos','الصور')}>
-              {lifeNow.map((p, i) => (
-                <figure key={p.id} className={i < lifeWide ? 'is-wide' : ''}>
-                  <img src={`${WORKER}/life-photo/${encodeURIComponent(p.id)}`} alt={p.caption || p.business} loading="lazy" decoding="async" width="1200" height="800"
-                    onError={() => setLifePhotos(l => l.filter(x => x.id !== p.id))} />
-                  <figcaption>{p.caption && <b dir="auto">{p.caption}</b>}<span>{p.business}</span></figcaption>
-                </figure>
-              ))}
-            </div>
-            {lifeNow.length > 1 && <p className="hf-life__more">{t(`${lifeNow.length} photos · swipe for more`,`${lifeNow.length} صور · اسحب للمزيد`)}</p>}
+            {lifeNow.length > 2 ? (
+              <LifeFan key={lifeOf} photos={lifeNow} t={t} rtl={ar} onGone={id => setLifePhotos(l => l.filter(x => x.id !== id))} />
+            ) : (
+              <div className={`hf-life__grid${lifeNow.length === 1 ? ' is-one' : ''}`} key={lifeOf} tabIndex={0} role="group" aria-label={t('Photos','الصور')}>
+                {lifeNow.map(p => (
+                  <figure key={p.id} className="is-wide">
+                    <img src={`${WORKER}/life-photo/${encodeURIComponent(p.id)}`} alt={p.caption || p.business} loading="lazy" decoding="async" width="1200" height="800"
+                      onError={() => setLifePhotos(l => l.filter(x => x.id !== p.id))} />
+                    <figcaption>{p.caption && <b dir="auto">{p.caption}</b>}<span>{p.business}</span></figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
