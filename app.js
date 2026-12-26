@@ -2910,47 +2910,21 @@ function CareersPage() {
       zIndex: 2
     }
   }, React.createElement("div", {
-    style: {
-      position: 'relative',
-      marginBottom: '28px',
-      borderRadius: '20px',
-      overflow: 'hidden',
-      height: 'clamp(160px,22vw,260px)'
-    }
+    className: "hf-who"
   }, React.createElement("img", {
     src: TEAM_PHOTOS[photoIdx],
     alt: "HiFive Team",
     onError: e => {
       e.target.style.display = 'none';
     },
+    className: "hf-who__pic",
     style: {
-      position: 'absolute',
-      inset: 0,
-      width: '100%',
-      height: '100%',
-      objectFit: 'cover',
-      opacity: photoFade ? 1 : 0,
-      transition: 'opacity .4s ease'
+      opacity: photoFade ? 1 : 0
     }
   }), React.createElement("div", {
-    style: {
-      position: 'absolute',
-      inset: 0,
-      background: 'linear-gradient(90deg,transparent 30%,rgba(42,10,24,.85) 65%,rgba(42,10,24,1) 100%)'
-    }
+    className: "hf-who__shade"
   }), React.createElement("div", {
-    style: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      bottom: 0,
-      width: '55%',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      padding: '20px 24px 20px 0',
-      zIndex: 2
-    }
+    className: "hf-who__words"
   }, React.createElement("div", {
     style: {
       display: 'inline-block',
@@ -2987,14 +2961,7 @@ function CareersPage() {
       margin: 0
     }
   }, t('HiFive Holdings is committed to driving healthcare innovation and accessibility across the UAE.', 'تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية عبر الإمارات.'))), React.createElement("div", {
-    style: {
-      position: 'absolute',
-      bottom: '10px',
-      left: '14px',
-      display: 'flex',
-      gap: '5px',
-      zIndex: 3
-    }
+    className: "hf-who__dots"
   }, TEAM_PHOTOS.map((_, i) => React.createElement("button", {
     key: i,
     onClick: () => {

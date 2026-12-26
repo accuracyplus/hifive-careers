@@ -1394,20 +1394,20 @@ function CareersPage() {
               <div style={{position:'absolute',bottom:'-40px',left:'-30px',width:'220px',height:'220px',borderRadius:'50%',background:'radial-gradient(circle,rgba(110,11,42,.3),transparent 65%)',filter:'blur(10px)',pointerEvents:'none'}}/>
               <div style={{position:'relative',zIndex:2}}>
                 {/* Full-width photo fading into text */}
-                <div style={{position:'relative',marginBottom:'28px',borderRadius:'20px',overflow:'hidden',height:'clamp(160px,22vw,260px)'}}>
+                <div className="hf-who">
                   <img src={TEAM_PHOTOS[photoIdx]} alt="HiFive Team"
                     onError={e=>{e.target.style.display='none';}}
-                    style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover',opacity:photoFade?1:0,transition:'opacity .4s ease'}}/>
+                    className="hf-who__pic" style={{opacity:photoFade?1:0}}/>
                   {/* Fade to dark on right so text overlaps naturally */}
-                  <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,transparent 30%,rgba(42,10,24,.85) 65%,rgba(42,10,24,1) 100%)'}}/>
-                  {/* Text overlaid on right side */}
-                  <div style={{position:'absolute',top:0,right:0,bottom:0,width:'55%',display:'flex',flexDirection:'column',justifyContent:'center',padding:'20px 24px 20px 0',zIndex:2}}>
+                  <div className="hf-who__shade"/>
+                  {/* Text on the right of the photo; under it on a phone, where it had no room */}
+                  <div className="hf-who__words">
                     <div style={{display:'inline-block',padding:'3px 12px',borderRadius:'99px',background:'rgba(255,255,255,.1)',color:'rgba(255,255,255,.8)',fontSize:'0.75rem',fontWeight:'800',letterSpacing:'.1em',textTransform:'uppercase',marginBottom:'10px',alignSelf:'flex-start'}}>{t('Who We Are','من نحن')}</div>
                     <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(1.125rem,2.5vw,1.75rem)',fontWeight:'700',color:'#fff',lineHeight:'1.25',margin:'0 0 8px'}}>{t('Built on Purpose.','مبنيون على هدف.')}<br/><span style={{color:'#ff7a9a',fontStyle:'italic'}}>{t('Driven by People.','يقودنا الناس.')}</span></h2>
                     <p style={{fontSize:'0.75rem',color:'rgba(255,255,255,.65)',lineHeight:'1.7',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility across the UAE.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية عبر الإمارات.')}</p>
                   </div>
                   {/* Photo dots */}
-                  <div style={{position:'absolute',bottom:'10px',left:'14px',display:'flex',gap:'5px',zIndex:3}}>
+                  <div className="hf-who__dots">
                     {TEAM_PHOTOS.map((_,i)=>(
                       <button key={i} onClick={()=>{setPhotoIdx(i);setPhotoFade(true);}}
                         style={{width:i===photoIdx?18:5,height:5,borderRadius:99,border:'none',cursor:'pointer',background:i===photoIdx?'#fff':'rgba(255,255,255,.4)',transition:'all .3s',padding:0}}/>
