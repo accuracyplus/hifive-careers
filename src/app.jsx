@@ -984,8 +984,8 @@ function CareersPage() {
                     {cvScan && <div className="hf-note hf-note--warn">{L.scanWarn}</div>}
                   </Field>
                   <datalist id="hf-nationalities">{NATIONALITIES.map(n => <option key={n} value={n} />)}</datalist>
-                  <p style={{marginTop:'5px',marginBottom:0,fontSize:'0.7812rem',lineHeight:'1.6',color:'#5f5a63'}}>{consentLine}</p>
-                  <p style={{margin:0,fontSize:'0.7812rem',lineHeight:'1.6',color:'#5f5a63'}}>{keepLine}</p>
+                  <p className="hf-just" style={{marginTop:'5px',marginBottom:0,fontSize:'0.7812rem',lineHeight:'1.6',color:'#5f5a63'}}>{consentLine}</p>
+                  <p className="hf-just" style={{margin:0,fontSize:'0.7812rem',lineHeight:'1.6',color:'#5f5a63'}}>{keepLine}</p>
                   {formErrs.submit && <div className="hf-note hf-note--err" role="alert">{formErrs.submit}</div>}
                   <button type="submit" disabled={submitting} aria-busy={submitting} style={{padding:'14px',borderRadius:'13px',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'0.9375rem',fontWeight:'700',color:'#fff',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 10px 22px rgba(110,11,42,.28)'}}>{submitting ? t('Submitting…','جاري الإرسال…') : t('Submit application','تقديم الطلب')}</button>
                 </form>
@@ -1188,7 +1188,7 @@ function CareersPage() {
                     {L.heroTitle1}<br/>
                     <span style={{background:'linear-gradient(100deg,#d6204a,#6e0b2a 60%,#b4123a)',WebkitBackgroundClip:'text',backgroundClip:'text',WebkitTextFillColor:'transparent',fontStyle:'italic',fontWeight:'600',display:'block'}}>{L.heroTitle2}</span>
                   </h1>
-                  <p style={{marginTop:'18px',maxWidth:'420px',fontSize:'0.9688rem',lineHeight:'1.6',color:'#5b5560',animation:'hf-up .9s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.4s'}}>{L.heroSub}</p>
+                  <p className="hf-just" style={{marginTop:'18px',maxWidth:'420px',fontSize:'0.9688rem',lineHeight:'1.6',color:'#5b5560',animation:'hf-up .9s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.4s'}}>{L.heroSub}</p>
                   <div style={{marginTop:'26px',display:'flex',gap:'12px',flexWrap:'wrap',animation:'hf-up .9s cubic-bezier(.2,.7,.2,1) both',animationDelay:'.55s'}}>
                     <button className="hf-cta-primary" onClick={() => scrollToId('positions')} style={{display:'inline-flex',alignItems:'center',gap:'9px',padding:'14px 26px',borderRadius:'99px',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'0.9062rem',fontWeight:'700',whiteSpace:'nowrap',color:'#fff',background:'linear-gradient(135deg,#d6204a,#6e0b2a)',boxShadow:'0 12px 26px rgba(110,11,42,.32)',transition:'transform .2s,box-shadow .2s'}}>
                       {L.heroCtaPrimary}
@@ -1404,7 +1404,7 @@ function CareersPage() {
                   <div className="hf-who__words">
                     <div style={{display:'inline-block',padding:'3px 12px',borderRadius:'99px',background:'rgba(255,255,255,.1)',color:'rgba(255,255,255,.8)',fontSize:'0.75rem',fontWeight:'800',letterSpacing:'.1em',textTransform:'uppercase',marginBottom:'10px',alignSelf:'flex-start'}}>{t('Who We Are','من نحن')}</div>
                     <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(1.125rem,2.5vw,1.75rem)',fontWeight:'700',color:'#fff',lineHeight:'1.25',margin:'0 0 8px'}}>{t('Built on Purpose.','مبنيون على هدف.')}<br/><span style={{color:'#ff7a9a',fontStyle:'italic'}}>{t('Driven by People.','يقودنا الناس.')}</span></h2>
-                    <p style={{fontSize:'0.75rem',color:'rgba(255,255,255,.65)',lineHeight:'1.7',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility across the UAE.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية عبر الإمارات.')}</p>
+                    <p className="hf-just" style={{fontSize:'0.75rem',color:'rgba(255,255,255,.65)',lineHeight:'1.7',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility across the UAE.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية عبر الإمارات.')}</p>
                   </div>
                   {/* Photo dots */}
                   <div className="hf-who__dots">
@@ -1416,14 +1416,14 @@ function CareersPage() {
                 </div>
 
                 {/* Mission + Vision side by side */}
-                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'14px',marginBottom:'14px'}}>
+                <div className="hf-mv">
                   <div style={{padding:'20px 22px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
                     <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'0.9375rem',fontWeight:'700',color:'#fff',marginBottom:'10px',marginTop:0}}>{t('Our Mission','مهمتنا')}</h3>
-                    <p style={{fontSize:'0.75rem',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility. By investing in cutting-edge diagnostics, personalized wellness, eye care, sustainable agriculture, and renewable energy solutions, we aim to enhance healthcare standards, reduce costs, and improve patient outcomes. Our mission is to foster a healthier, sustainable future through transformative healthcare solutions, benefiting individuals and communities alike.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية وتعزيز إمكانية الوصول إليها من خلال الاستثمار في التشخيص المتطور والعافية الشخصية والرعاية البصرية والزراعة المستدامة وحلول الطاقة المتجددة.')}</p>
+                    <p className="hf-just" style={{fontSize:'0.75rem',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('HiFive Holdings is committed to driving healthcare innovation and accessibility. By investing in cutting-edge diagnostics, personalized wellness, eye care, sustainable agriculture, and renewable energy solutions, we aim to enhance healthcare standards, reduce costs, and improve patient outcomes. Our mission is to foster a healthier, sustainable future through transformative healthcare solutions, benefiting individuals and communities alike.','تلتزم هايفايف هولدينجز بدفع عجلة الابتكار في الرعاية الصحية وتعزيز إمكانية الوصول إليها من خلال الاستثمار في التشخيص المتطور والعافية الشخصية والرعاية البصرية والزراعة المستدامة وحلول الطاقة المتجددة.')}</p>
                   </div>
                   <div style={{padding:'20px 22px',borderRadius:'16px',background:'rgba(255,255,255,.07)',border:'1px solid rgba(255,255,255,.1)'}}>
                     <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'0.9375rem',fontWeight:'700',color:'#fff',marginBottom:'10px',marginTop:0}}>{t('Our Vision','رؤيتنا')}</h3>
-                    <p style={{fontSize:'0.75rem',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('To be a leader in healthcare innovation, recognized for sustainable and accessible solutions that empower communities and advance global wellness standards. Through strategic investments and collaborative partnerships, we envision a future where healthcare excellence and environmental stewardship are inseparable.','أن نكون رواداً في الابتكار الصحي، معروفين بحلولنا المستدامة والمتاحة التي تمكّن المجتمعات وترفع معايير العافية العالمية.')}</p>
+                    <p className="hf-just" style={{fontSize:'0.75rem',color:'rgba(255,255,255,.65)',lineHeight:'1.75',margin:0}}>{t('To be a leader in healthcare innovation, recognized for sustainable and accessible solutions that empower communities and advance global wellness standards. Through strategic investments and collaborative partnerships, we envision a future where healthcare excellence and environmental stewardship are inseparable.','أن نكون رواداً في الابتكار الصحي، معروفين بحلولنا المستدامة والمتاحة التي تمكّن المجتمعات وترفع معايير العافية العالمية.')}</p>
                   </div>
                 </div>
                 {/* Values — full width separate box */}
@@ -1680,7 +1680,7 @@ function CareersPage() {
                         <span style={{fontSize:'0.75rem',color:'#6f6a72'}}>{post.date}</span>
                       </div>
                       <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:'1.0625rem',fontWeight:'700',color:'#1c1b22',lineHeight:'1.4',marginBottom:'10px'}}>{post.title}</h3>
-                      <p style={{fontSize:'0.8125rem',color:'#6b6670',lineHeight:'1.7',margin:'0 0 14px',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',whiteSpace:'pre-line'}}>{post.body}</p>
+                      <p className="hf-just" style={{fontSize:'0.8125rem',color:'#6b6670',lineHeight:'1.7',margin:'0 0 14px',display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',whiteSpace:'pre-line'}}>{post.body}</p>
                       <button onClick={()=>setNewsModal(post)} style={{fontSize:'0.75rem',fontWeight:'700',color:'#b4123a',background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',padding:0,display:'flex',alignItems:'center',gap:'5px'}}>→ {t('Read more','اقرأ المزيد')}</button>
                     </div>
                   </div>
@@ -1745,7 +1745,7 @@ function CareersPage() {
                 <img src={newsModal.imageUrl} alt={newsModal.title} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
               </div>
             )}
-            <div style={{padding:'22px 26px',overflowY:'auto',fontSize:'0.875rem',lineHeight:'1.85',color:'#3a3540',flexGrow:1,whiteSpace:'pre-line'}}>
+            <div className="hf-just" style={{padding:'22px 26px',overflowY:'auto',fontSize:'0.875rem',lineHeight:'1.85',color:'#3a3540',flexGrow:1,whiteSpace:'pre-line'}}>
               {newsModal.body}
             </div>
             <div style={{padding:'14px 26px',borderTop:'1px solid rgba(28,27,34,.08)',flexShrink:0}}>

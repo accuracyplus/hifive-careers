@@ -1536,6 +1536,7 @@ function CareersPage() {
     key: n,
     value: n
   }))), React.createElement("p", {
+    className: "hf-just",
     style: {
       marginTop: '5px',
       marginBottom: 0,
@@ -1544,6 +1545,7 @@ function CareersPage() {
       color: '#5f5a63'
     }
   }, consentLine), React.createElement("p", {
+    className: "hf-just",
     style: {
       margin: 0,
       fontSize: '0.7812rem',
@@ -2296,6 +2298,7 @@ function CareersPage() {
       display: 'block'
     }
   }, L.heroTitle2)), React.createElement("p", {
+    className: "hf-just",
     style: {
       marginTop: '18px',
       maxWidth: '420px',
@@ -2954,6 +2957,7 @@ function CareersPage() {
       fontStyle: 'italic'
     }
   }, t('Driven by People.', 'يقودنا الناس.'))), React.createElement("p", {
+    className: "hf-just",
     style: {
       fontSize: '0.75rem',
       color: 'rgba(255,255,255,.65)',
@@ -2979,12 +2983,7 @@ function CareersPage() {
       padding: 0
     }
   })))), React.createElement("div", {
-    style: {
-      display: 'grid',
-      gridTemplateColumns: '1fr 1fr',
-      gap: '14px',
-      marginBottom: '14px'
-    }
+    className: "hf-mv"
   }, React.createElement("div", {
     style: {
       padding: '20px 22px',
@@ -3002,6 +3001,7 @@ function CareersPage() {
       marginTop: 0
     }
   }, t('Our Mission', 'مهمتنا')), React.createElement("p", {
+    className: "hf-just",
     style: {
       fontSize: '0.75rem',
       color: 'rgba(255,255,255,.65)',
@@ -3025,6 +3025,7 @@ function CareersPage() {
       marginTop: 0
     }
   }, t('Our Vision', 'رؤيتنا')), React.createElement("p", {
+    className: "hf-just",
     style: {
       fontSize: '0.75rem',
       color: 'rgba(255,255,255,.65)',
@@ -4066,6 +4067,7 @@ function CareersPage() {
       marginBottom: '10px'
     }
   }, post.title), React.createElement("p", {
+    className: "hf-just",
     style: {
       fontSize: '0.8125rem',
       color: '#6b6670',
@@ -4287,6 +4289,7 @@ function CareersPage() {
       objectFit: 'cover'
     }
   })), React.createElement("div", {
+    className: "hf-just",
     style: {
       padding: '22px 26px',
       overflowY: 'auto',
